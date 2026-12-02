@@ -151,6 +151,8 @@ test("project view: the tree follows the events, and a node shows its evidence, 
   await expect(tree.locator(".tree-row.at-work")).toHaveCount(1);
   await expect(page.locator(".pointer-last")).toBeVisible();
   await toEnd(page);
+  // at the end the Result tab opens in place of the Project tab
+  await page.getByRole("tab", { name: "Project" }).click();
   await expect(tree.locator('[data-key="file:bookshelf/inventory_old.py"]')).toHaveClass(/st-kept/);
   await expect(unit).toHaveClass(/st-kept/);
   await tree.getByRole("treeitem", { name: /^_round_money\(\)/ }).click();
@@ -536,4 +538,34 @@ test("every screen renders in both themes at 1280x720", async ({ page }) => {
       await page.screenshot({ path: `test-results/screens/${theme}-${route.split("?")[0]}-${routes.indexOf(route)}.png` });
     }
   }
+});
+
+test("a finished run: the steps as chips, the agent at work, then the result and the story", async ({ page }) => {
+  await open(page, `replay?root=replay&path=${DEMO}`);
+  await expect(page.locator('.step-chip[data-step="ONBOARD"]')).toBeVisible();
+  await scrubTo(page, 100);
+  await expect(page.locator(".band-now")).toContainText(/^.+ — .+/);
+  await expect(page.getByRole("tab", { name: "Result" })).toHaveCount(0);
+  await toEnd(page);
+  await expect(page.locator(".step-chip[data-state='done']")).toHaveCount(8);
+  await expect(page.getByRole("tab", { name: "Result", selected: true })).toBeVisible();
+  const result = page.getByLabel("Result", { exact: true });
+  await expect(result).toContainText("229 → 182");
+  await expect(result).toContainText("16 → 14");
+  await expect(result).toContainText("12 → 12");
+  await expect(result).toContainText("5 kept");
+  await expect(result).toContainText("↺ 1 rolled back");
+  await expect(result).toContainText("Result: everything runs.");
+  await expect(result.locator(".gone")).toHaveCount(2);
+  // back in the run, the result goes until the end again
+  await scrubTo(page, 100);
+  await expect(page.getByRole("tab", { name: "Project", selected: true })).toBeVisible();
+  await toEnd(page);
+  await page.getByRole("link", { name: "▶ Play the story" }).click();
+  await expect(page.locator(".clip-stage")).toHaveAttribute("data-ready", "1");
+
+  // before / after says only what the run recorded
+  await open(page, `after?root=replay&path=${DEMO}`);
+  await expect(page.locator(".ba-band")).toContainText("5 kept");
+  await expect(page.locator(".ba-band")).not.toContainText("not recorded");
 });

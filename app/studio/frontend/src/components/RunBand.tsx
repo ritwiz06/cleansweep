@@ -1,19 +1,13 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
-import type { RunState, StudioEvent } from "../state/fold";
+import { useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { captionSteps } from "../state/caption";
+import type { StepState } from "../state/clip";
+import { agentName, type RunState, type StudioEvent } from "../state/fold";
 import type { Player } from "../state/hooks";
+import { AgentIcon } from "./AgentIcon";
 import { seconds } from "./common";
+import { StepChips, STEPS } from "./StepChips";
 
-// The run's steps in plain words, in order; a step back revisits one of them.
-export const STEPS: [string, string][] = [
-  ["ONBOARD", "Onboard"],
-  ["BASELINE", "Baseline"],
-  ["AUDIT", "Audit"],
-  ["INVESTIGATE", "Investigate"],
-  ["PLAN", "Plan"],
-  ["EXECUTE", "Execute"],
-  ["FINAL_VERIFY", "Verify"],
-  ["REPORT", "Report"],
-];
+export { STEPS } from "./StepChips";
 
 const KEYS: Record<string, (count: number, total: number) => number> = {
   ArrowRight: (c) => c + 1,
@@ -66,28 +60,32 @@ function Scrubber({ player, total }: { player: Player; total: number }) {
   );
 }
 
-// One sticky band over a run: Play, Next decision and the slider, the slop removed, and the steps
-// with the current one in bold.
+// One sticky band over a run: Play, Next decision and the slider, the slop removed, the steps as
+// chips (as clip mode draws them) and the agent at work with one plain line.
 export function RunBand({ state, events, player }: { state: RunState; events: StudioEvent[]; player: Player | null }) {
   const total = events.length;
   const end = total ? events[total - 1].t : 0;
   const atEnd = player ? player.count >= total : true;
   const share = state.candidates ? state.applied / state.candidates : 0;
   const now = state.finished ? STEPS.length : STEPS.findIndex(([p]) => p === state.phase);
+  const chips = STEPS.map(([phase], i) => ({ phase, state: (i < now ? "done" : i === now ? "current" : "todo") as StepState }));
+  const captions = useMemo(() => captionSteps(events), [events]);
+  let said = null;
+  for (let k = captions.length - 1; k >= 0; k--) {
+    if (captions[k].index < state.count) {
+      said = captions[k];
+      break;
+    }
+  }
   const steps = (
-    <ol className="run-steps" aria-label="Steps">
-      {STEPS.map(([phase, label], i) => (
-        <li key={phase} className={i < now ? "done" : i === now ? "current" : undefined} aria-current={i === now ? "step" : undefined}>
-          {i < now && <span aria-hidden>✓ </span>}
-          {label}
-        </li>
-      ))}
-      {state.backSteps > 0 && (
-        <li className="back">
-          ↩ {state.backSteps} step back{state.backSteps > 1 ? "s" : ""}
-        </li>
+    <div className="band-story">
+      <StepChips steps={chips} back={state.backSteps} />
+      {said && (
+        <p className="band-now" aria-live="polite">
+          <AgentIcon agent={said.agent} /> <b>{agentName(said.agent)}</b> <span>— {said.text}</span>
+        </p>
       )}
-    </ol>
+    </div>
   );
   // a replay has its controls on the first line and the steps under them; a live run, one line
   return (

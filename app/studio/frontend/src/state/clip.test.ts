@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { bandAt, beatAt, BEATS, buildClip, captionAt, caseInput, DURATION, ramp, sceneAt, SCENES, unitLabel } from "./clip";
+import { bandAt, beatAt, BEATS, buildClip, captionAt, caseInput, DURATION, kindLabel, ramp, sceneAt, SCENES, storyReady, treeRows, unitLabel } from "./clip";
 import type { StudioEvent } from "./fold";
 
 function recording(name: string) {
@@ -90,6 +90,33 @@ describe("clip model", () => {
     expect(m.after.m.loc).toMatchObject({ before: 229, after: 182 });
     expect(m.after.m.pyFiles).toEqual({ before: 16, after: 14 });
     expect(m.changes["bookshelf/reports.py"]).toMatchObject({ removed: 11, added: 2 });
+  });
+
+  it("draws the project as folder rows, top files, then the tests as one row", () => {
+    const m = recording("20261102_demo_feature_agentic");
+    const rows = treeRows(m);
+    expect(rows.map((r) => r.name)).toEqual([
+      "bookshelf/",
+      "__main__.py",
+      "cli.py",
+      "commands.py",
+      "inventory.py",
+      "inventory_old.py",
+      "orders.py",
+      "reports.py",
+      "storage.py",
+      "utils.py",
+      "scratch_restock.py",
+      "tests/",
+    ]);
+    expect(rows[rows.length - 1].note).toBe("5 test files");
+    expect(storyReady(m)).toBe(true);
+    expect(kindLabel("debug_leftover")).toBe("debug print");
+  });
+
+  it("has no story without a change the checks caught", () => {
+    const m = recording("20261102_demo_feature_agentic");
+    expect(storyReady({ ...m, check: null })).toBe(false);
   });
 
   it("captions each beat with the agent at work", () => {

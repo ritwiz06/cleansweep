@@ -78,6 +78,7 @@ describe("before and after", () => {
     expect(m.probes).toEqual({ cases: 70, coverage: 0.75, measured: 1, packages: 5 });
     // P6 removed a public function: the card says so instead of "unchanged"
     expect(m.publicApi).toEqual({ checked: 5, removed: ["bookshelf/utils.py::isbn_checksum_ok"] });
+    expect(m.changes).toEqual({ kept: 5, rolledBack: 1 });
     expect(m.verdict).toBe("everything runs");
   });
 });

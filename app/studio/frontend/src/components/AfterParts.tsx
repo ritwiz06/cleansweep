@@ -25,41 +25,46 @@ function num(v: number | null): string {
 }
 
 // One headline number before and after, with its change: green when it moved the right way.
-function Figure({ label, pair, fewer, note }: { label: string; pair: Pair; fewer: boolean; note?: string }) {
+function Figure({ label, pair, fewer, tip }: { label: string; pair: Pair; fewer: boolean; tip?: string }) {
   const delta = pair.before !== null && pair.after !== null ? pair.after - pair.before : null;
   const good = delta !== null && delta !== 0 && (fewer ? delta < 0 : delta > 0);
   const bad = delta !== null && delta !== 0 && !good;
   return (
-    <div className="ba-figure">
-      {pair.before === null && pair.after === null ? (
-        <div className="ba-numbers muted">not recorded</div>
-      ) : (
-        <div className="ba-numbers">
-          <span className="ba-pair">
-            <b>{num(pair.before)}</b> <span className="arrow">→</span> <b>{num(pair.after)}</b>
-          </span>
-          {delta !== null && (
-            <span className={`delta ${good ? "good-text" : bad ? "bad-text" : "muted"}`}>{delta === 0 ? "no change" : delta > 0 ? `+${delta}` : `−${-delta}`}</span>
-          )}
-        </div>
-      )}
-      <div className="ba-label">
-        {label}
-        {note && <span className="muted"> · {note}</span>}
+    <div className="ba-figure" title={tip}>
+      <div className="ba-numbers">
+        <span className="ba-pair">
+          <b>{num(pair.before)}</b> <span className="arrow">→</span> <b>{num(pair.after)}</b>
+        </span>
+        {delta !== null && (
+          <span className={`delta ${good ? "good-text" : bad ? "bad-text" : "muted"}`}>{delta === 0 ? "no change" : delta > 0 ? `+${delta}` : `−${-delta}`}</span>
+        )}
       </div>
+      <div className="ba-label">{label}</div>
     </div>
   );
 }
 
-// The four numbers that say how the project changed, across the whole width.
+const known = (p: Pair | undefined): p is Pair => Boolean(p && (p.before !== null || p.after !== null));
+
+// The numbers that say how the project changed, across the whole width: only the ones the run
+// recorded, and the changes kept and rolled back.
 export function HeadlineBand({ m }: { m: Metrics }) {
-  const loc = `non-test Python${m.loc.source === "hidden checks" ? ", hidden checks" : ""}; diff −${m.linesRemoved} +${m.linesAdded}`;
+  const loc = `Python outside the tests${m.loc.source === "hidden checks" ? ", counted by the hidden checks" : ""}; the diff removes ${m.linesRemoved} lines and adds ${m.linesAdded}`;
   return (
     <div className="ba-band">
-      <Figure label="Lines of code" pair={m.loc} fewer note={m.loc.source ? loc : undefined} />
-      <Figure label="Files" pair={m.files} fewer />
-      <Figure label="Python files" pair={m.pyFiles} fewer />
-      <Figure label="Tests passing" pair={m.tests ? m.tests.passed : { before: null, after: null }} fewer={false} />
+      {known(m.loc) && <Figure label="Lines of code" pair={m.loc} fewer tip={loc} />}
+      {known(m.files) && <Figure label="Files" pair={m.files} fewer />}
+      {known(m.pyFiles) && <Figure label="Python files" pair={m.pyFiles} fewer />}
+      {known(m.tests?.passed) && <Figure label="Tests passing" pair={m.tests!.passed} fewer={false} />}
+      <div className="ba-figure">
+        <div className="ba-numbers">
+          <span className="ba-pair">
+            <b>{m.changes.kept}</b> kept
+          </span>
+          {m.changes.rolledBack > 0 && <span className="delta rolled-back-text">↺ {m.changes.rolledBack} rolled back</span>}
+        </div>
+        <div className="ba-label">Changes</div>
+      </div>
     </div>
   );
 }

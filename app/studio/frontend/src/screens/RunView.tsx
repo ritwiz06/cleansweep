@@ -10,6 +10,7 @@ import { Decisions, RunNumbers } from "../components/Metrics";
 import { DocFile, Packages } from "../components/Packages";
 import { ProjectView, useProjectFiles } from "../components/ProjectView";
 import { RunBand } from "../components/RunBand";
+import { RunResult } from "../components/RunResult";
 import { Tour, type TourStep } from "../components/Tour";
 import type { Decision, RunState, StudioEvent } from "../state/fold";
 import { useEvents, useFolded, usePlayer } from "../state/hooks";
@@ -17,7 +18,7 @@ import { runTitle } from "../state/names";
 import { runSentence } from "../state/caption";
 import { V1Run } from "./V1Run";
 
-type Tab = "project" | "overview" | "report";
+type Tab = "result" | "project" | "overview" | "report";
 const TOUR_AT = 0.6;
 
 // Everything a run screen leaves out: the setup, the budgets, the documents and the diff, and the
@@ -125,6 +126,13 @@ function V2Run({
     reload();
     files.reload();
   }, [live, started, feed.done]);
+  // once the run has ended (a live run done, a replay at its end) a Result tab appears, and opens
+  // in place of the Project tab; a tab the viewer picked stays open
+  const ended = state.finished && (live ? feed.done : feed.done && player.count >= feed.events.length);
+  useEffect(() => {
+    if (ended) setTab((t) => (t === "project" ? "result" : t));
+    else setTab((t) => (t === "result" ? "project" : t));
+  }, [ended]);
   const pick = (d: Decision) => {
     if (!live) player.setCount(feed.events.findIndex((e) => e.id === d.eventId) + 1);
   };
@@ -151,6 +159,7 @@ function V2Run({
           <RunBand state={state} events={feed.events} player={live ? null : player} />
           <Tabs
             tabs={[
+              ...(ended ? [{ key: "result" as Tab, label: "Result" }] : []),
               { key: "project", label: "Project" },
               { key: "overview", label: "Agents" },
               { key: "report", label: "Report" },
@@ -158,6 +167,7 @@ function V2Run({
             value={tab}
             onChange={setTab}
           />
+          {tab === "result" && ended && <RunResult detail={detail} events={feed.events} />}
           {tab === "project" && <ProjectView state={state} events={feed.events} detail={detail} files={files.data} />}
           {tab === "overview" && (
             <>
@@ -215,8 +225,8 @@ const HELP_REPLAY =
   "A recorded cleanup, played back: what the team is doing, and every flagged file and function in its state. Drag the slider to move through it; the Report tab has the rest.";
 
 function meta(d: RunDetail): string {
-  const model = d.model || (d.report?.stats?.llm_calls ? "not recorded" : d.finished ? "none" : "-");
-  return [d.target, d.mode && `${d.mode} mode`, `model ${model}`].filter(Boolean).join(" · ");
+  const model = d.model || (d.report?.stats?.llm_calls ? "" : d.finished ? "none" : "");
+  return [d.target, d.mode && `${d.mode} mode`, model && `model ${model}`].filter(Boolean).join(" · ");
 }
 
 export function RunView({ root, path, live, tour = false }: { root: string; path: string; live: boolean; tour?: boolean }) {

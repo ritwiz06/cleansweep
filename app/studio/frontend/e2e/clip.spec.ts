@@ -10,7 +10,7 @@ async function at(page: Page, t: number) {
   await expect(page.locator(".clip-stage")).toHaveAttribute("data-t", String(t));
 }
 
-const step = (page: Page, phase: string) => page.locator(`.clip-step[data-step="${phase}"]`);
+const step = (page: Page, phase: string) => page.locator(`.step-chip[data-step="${phase}"]`);
 
 test("clip mode: the steps band and the caption follow the clip's time", async ({ page }) => {
   await at(page, 1);
@@ -30,7 +30,7 @@ test("clip mode: the steps band and the caption follow the clip's time", async (
 
   await at(page, 36);
   await expect(step(page, "REPORT")).toHaveAttribute("data-state", "current");
-  await expect(page.locator(".clip-step[data-state='done']")).toHaveCount(7);
+  await expect(page.locator(".step-chip[data-state='done']")).toHaveCount(7);
   await expect(page.locator(".clip-caption")).toHaveText("Reporter — writes the before / after");
   await expect(page.locator(".clip-final")).toHaveText("✓ Result: everything runs.");
   await expect(page.locator(".clip-stage")).not.toContainText("not recorded");
