@@ -2,7 +2,11 @@
 
 The presentation is a video: there is no live slot. Each of us records only our own slides, and
 the four parts are joined into one video. Five minutes is a hard stop: eight slides, planned at
-4:38 (the target is 4:40). The three backup slides are not recorded.
+4:38 (the target is 4:40). The three backup slides are not recorded. The course requires every
+speaker's camera on, and the video is submitted as a link the teaching team can open (YouTube
+Unlisted, or a Zoom recording with its passcode), with the slides as a file. The final plan, scripts
+and Q&A are in the presentation kit in the Drive folder; where it differs from this page, the kit is
+newer.
 
 | When | What |
 |---|---|
@@ -44,9 +48,9 @@ Due **Sat Nov 28**. Record only your own slides, within your seconds:
 
 1. Download `CSE572_Group30_Slides.pptx` from the Drive folder's `final/`. Save a copy and delete
    every slide but yours.
-2. Record it with PowerPoint's **Record Slide Show**, reading your script below. Use a headset or
-   a quiet room; turn the camera on only if the course asks for it. Zoom works too: share the
-   slide show and record to your computer, which saves an MP4.
+2. Record it with PowerPoint's **Record Slide Show**, reading your script below, with your camera
+   on: the course requires it. Use a headset or a quiet room. Zoom works too: share the slide show,
+   camera on, and record to your computer, which saves an MP4.
 3. Start speaking right away and stop the recording after your last word: the parts are joined as
    they are, with nothing trimmed.
 4. Export an MP4 (PowerPoint: File > Export, or Create a Video on Windows, with the recorded
@@ -73,7 +77,8 @@ It needs ffmpeg (`brew install ffmpeg`, or `sudo apt install ffmpeg`).
 
 Upload `talk_final.mp4` to `recordings/`. All four watch it by **Tue Dec 1** and comment on
 [#230](https://github.com/ritwiz06/cleansweep/issues/230) that it is fine, or what to fix. Ritik
-(backup: Simran) submits it on Canvas by **Wed Dec 2**.
+(backup: Simran) puts it online as a link the teaching team can open (YouTube Unlisted, or Zoom
+with its passcode) and submits the link and the slides file on Canvas by **Wed Dec 2**.
 
 ## Scripts
 
