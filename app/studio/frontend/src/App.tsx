@@ -4,6 +4,7 @@ import { Presenting } from "./components/common";
 import { ThemeToggle } from "./components/PresentShell";
 import { BeforeAfter } from "./screens/BeforeAfter";
 import { Cases } from "./screens/Cases";
+import { Clip } from "./screens/Clip";
 import { Compare } from "./screens/Compare";
 import { ARCHIVE, ArchiveScreen, BaselinesScreen, DataScreen, GuardScreen, ReportsScreen, SchedulerScreen } from "./screens/Dashboard";
 import { Evaluation } from "./screens/Evaluation";
@@ -57,14 +58,23 @@ export function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+  // clip mode (#/clip/<recording>?t=seconds) is always light, and leaves the saved theme alone
+  const clip = route === "clip" || route.startsWith("clip/");
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.theme = clip ? "light" : theme;
+    if (clip) return;
     try {
       localStorage.setItem("studio-theme", theme);
     } catch {
       // not saved; the theme still applies
     }
-  }, [theme]);
+  }, [theme, clip]);
+  if (clip) {
+    const at = q.get("t");
+    const root = q.get("root") || "replay";
+    const path = route.startsWith("clip/") ? decodeURIComponent(route.slice(5)) : q.get("path") || "";
+    return <Clip key={`${root}:${path}`} root={root} path={path} t={at !== null && at !== "" && Number.isFinite(Number(at)) ? Number(at) : null} />;
+  }
   const active = ["run", "replay", "after", "present"].includes(route) ? "runs" : ARCHIVE.some(([key]) => key === route) ? "archive" : route;
   const presenting = route === "present" || q.get("present") === "1";
   let screen;

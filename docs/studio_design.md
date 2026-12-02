@@ -157,3 +157,15 @@ zooms to fill its box (names at about 19px at 1280×720). A before / after slide
 its reason and its checks, its code sized to the screen (15 to 22px). Evaluation has a Present
 button too: one line ("Injection benchmark · 1 of 12") instead of the tabs, moved with the
 arrow keys.
+
+Clip mode (`#/clip/<recording>`) tells one shipped recording as a 38-second story for a talk: a
+1920×1080 frame, always in the light theme, with no sidebar and no controls. A band across the
+top (a fifth of the height) shows the run's steps as chips (the done ones ticked, the current one
+filled with the accent) and the agent at work with one plain line of what it does; under it, one
+view per scene (reading the project, the candidates, one investigation, the removals, the checks
+on one change, before / after). It has its own sizes, kept for the case where the clip is shrunk
+onto a 1280×720 slide: `--clip-body` 28px, `--clip-tree` 30px, `--clip-code` 32px, `--clip-title`
+36px, `--clip-caption` 44px and the numbers at 64–72px. `?t=<seconds>` draws one moment; motion
+(250 ms fades, strike-throughs, counts) is worked out from that time, not by CSS transitions, so
+each frame can be recorded on its own. Every name and number comes from the recording's events,
+its report and its final diff.
