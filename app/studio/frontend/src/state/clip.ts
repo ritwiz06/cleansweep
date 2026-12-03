@@ -1,6 +1,7 @@
 // Clip mode: one recorded run told as a short story for a talk. The story runs on a fixed
 // timeline, so any moment can be drawn on its own (#/clip/<run>?t=seconds) and recorded frame
 // by frame. Every name and number comes from the run's events, its report and its final diff.
+import { categoryLabel } from "./annotate";
 import { afterModel, isTestFile, type AfterModel } from "./beforeAfter";
 import { parseDiff } from "./diff";
 import { agentName, parseMismatch, PHASES, type StudioEvent } from "./fold";
@@ -262,3 +263,34 @@ export function captionAt(m: ClipModel, t: number): { agent: string; who: string
   const who = b.agent === "investigator" && m.investigators > 1 ? `Investigator ×${m.investigators}` : agentName(b.agent);
   return { agent: b.agent, who, text: CAPTIONS[`${b.phase}:${b.agent}`]?.(m) ?? "" };
 }
+
+export interface TreeRow {
+  key: string;
+  name: string;
+  path: string;
+  folder: boolean;
+  indent: boolean;
+  note?: string;
+}
+
+// The project as rows: each folder with its files under it, then the files at the top, then the
+// tests as one row.
+export function treeRows(m: { files: string[]; tests: string[] }): TreeRow[] {
+  const rows: TreeRow[] = [];
+  const dirOf = (p: string) => p.slice(0, p.lastIndexOf("/"));
+  for (const dir of [...new Set(m.files.filter((p) => p.includes("/")).map(dirOf))].sort()) {
+    rows.push({ key: `dir:${dir}`, name: `${dir}/`, path: dir, folder: true, indent: false });
+    for (const p of m.files.filter((f) => dirOf(f) === dir)) rows.push({ key: p, name: p.split("/").pop()!, path: p, folder: false, indent: true });
+  }
+  for (const p of m.files.filter((f) => !f.includes("/"))) rows.push({ key: p, name: p, path: p, folder: false, indent: false });
+  if (m.tests.length) rows.push({ key: "tests", name: "tests/", path: "tests", folder: true, indent: false, note: `${m.tests.length} test files` });
+  return rows;
+}
+
+// The story needs a change the checks caught and the investigation behind it.
+export function storyReady(m: ClipModel): boolean {
+  return m.check !== null && m.focus !== null && m.removals.length > 0;
+}
+
+// "debug_leftover" -> "debug print": the category names every Studio screen uses.
+export const kindLabel = categoryLabel;

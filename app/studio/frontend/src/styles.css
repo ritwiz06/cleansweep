@@ -1133,40 +1133,72 @@ table.compare th {
 }
 
 /* the steps of a run in plain words: the done ones ticked, the current one in bold */
-.run-steps {
+/* The run's steps as chips (run screens and clip mode): sized in em, so the same rules serve the
+   band at 14px and the clip at 28px. */
+.step-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-0) var(--space-1);
-  list-style: none;
+  align-items: center;
+  gap: 0.3em 0;
   margin: 0;
   padding: 0;
-  font-size: var(--text-sm);
-  color: var(--text-2);
+  list-style: none;
 }
 
-.run-steps li + li::before {
-  content: "›";
-  margin-right: var(--space-1);
+.step-chips li {
+  display: flex;
+  align-items: center;
+}
+
+.step-sep {
+  padding: 0 0.4em;
   color: var(--muted);
 }
 
-.run-steps li.done {
-  color: var(--text-2);
+.step-chip {
+  padding: 0.2em 0.65em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-/* a Manager's step back, after the steps: said, not drawn */
-.run-steps li.back {
-  margin-left: var(--space-2);
+.step-chip.done {
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.step-chip.current {
+  border-color: var(--accent-fill);
+}
+
+.step-back {
+  margin-left: 0.6em;
   color: var(--warn-ink);
 }
 
-.run-steps li.back::before {
-  content: none;
+.band-story {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
 }
 
-.run-steps li.current {
-  color: var(--text);
-  font-weight: 700;
+.band-now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.band-now span {
+  color: var(--text-2);
+}
+
+.rolled-back-text {
+  color: var(--st-rolled-back);
 }
 
 /* "Show ..." lines: the detail a reader opens on purpose */
@@ -2582,7 +2614,7 @@ details summary {
    columns of one height */
 .ba-band {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-3) var(--space-5);
   padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-3);
@@ -3466,41 +3498,12 @@ button.primary kbd {
   border-bottom: 2px solid var(--border);
 }
 
-.clip-steps {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.clip-band .step-chips {
+  font-size: var(--clip-body);
 }
 
-.clip-step-wrap {
-  display: flex;
-  align-items: center;
-}
-
-.clip-sep {
-  padding: 0 12px;
-  color: var(--muted);
-}
-
-.clip-step {
-  padding: 8px 18px;
-  border: 2px solid var(--border);
-  border-radius: var(--radius-pill);
-  color: var(--muted);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.clip-step.done {
-  border-color: transparent;
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-.clip-step.current {
-  border-color: var(--accent-fill);
+.clip-band .step-chip {
+  border-width: 2px;
 }
 
 .clip-caption {
@@ -3967,4 +3970,105 @@ button.primary kbd {
   color: var(--good-ink);
   font-size: var(--clip-caption);
   font-weight: 700;
+}
+
+/* A finished run's result (the Result tab): both trees, the numbers and the result in one line,
+   laid out like the end of the talk's clip. */
+.run-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.result-trees {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+.result-trees h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.result-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: var(--text-md);
+  line-height: 1.9;
+}
+
+.result-tree li {
+  display: flex;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.result-tree li > span:not(.result-name) {
+  font-family: var(--font);
+  font-size: var(--text-sm);
+}
+
+.result-tree li.indent {
+  padding-left: var(--space-5);
+}
+
+.result-tree li.folder {
+  font-weight: 700;
+}
+
+.result-tree li.gone .result-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.result-numbers {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.result-numbers dt {
+  color: var(--text-2);
+  font-size: var(--text-md);
+}
+
+.result-numbers dd {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-back {
+  display: block;
+  color: var(--st-rolled-back);
+  font-size: var(--text-lg);
+}
+
+.result-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.result-line {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.result-actions {
+  display: flex;
+  gap: var(--space-2);
 }

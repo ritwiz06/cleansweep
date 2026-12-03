@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { api, useApi, type RunDetail } from "../api";
 import { AgentIcon } from "../components/AgentIcon";
-import { STEPS } from "../components/RunBand";
-import { bandAt, beatAt, BEATS, buildClip, captionAt, DURATION, ramp, sceneAt, SCENES, SCENE_TITLES, type ClipModel, type SceneId } from "../state/clip";
+import { StepChips } from "../components/StepChips";
+import { bandAt, beatAt, BEATS, buildClip, captionAt, DURATION, kindLabel, ramp, sceneAt, SCENES, SCENE_TITLES, treeRows, type ClipModel, type SceneId, type TreeRow } from "../state/clip";
 import { agentName, type StudioEvent } from "../state/fold";
 import { valueLabel } from "../state/labels";
 
 const W = 1920;
 const H = 1080;
-const LABELS = Object.fromEntries(STEPS);
 
 function fit(): number {
   return Math.min(window.innerWidth / W, window.innerHeight / H);
@@ -49,26 +48,7 @@ function Band({ t, m }: { t: number; m: ClipModel }) {
   const caption = captionAt(m, t);
   return (
     <header className="clip-band">
-      <ol className="clip-steps" aria-label="Steps">
-        {bandAt(t).map((s, i) => (
-          <li key={s.phase} className="clip-step-wrap">
-            {i > 0 && (
-              <span className="clip-sep" aria-hidden>
-                ›
-              </span>
-            )}
-            <span
-              className={`clip-step ${s.state}`}
-              data-step={s.phase}
-              data-state={s.state}
-              style={s.state === "current" ? { background: `color-mix(in srgb, var(--accent-fill) ${Math.round(fill * 100)}%, var(--surface))`, color: fill > 0.5 ? "var(--accent-ink)" : "var(--text)" } : undefined}
-            >
-              {s.state === "done" && <span aria-hidden>✓ </span>}
-              {LABELS[s.phase]}
-            </span>
-          </li>
-        ))}
-      </ol>
+      <StepChips steps={bandAt(t)} fill={fill} />
       <p className="clip-caption" key={`${beat.start}`} style={fade(ramp(t, beat.start), 8)}>
         <AgentIcon agent={caption.agent} />
         <b>{caption.who}</b> <span>— {caption.text}</span>
@@ -77,30 +57,7 @@ function Band({ t, m }: { t: number; m: ClipModel }) {
   );
 }
 
-interface Row {
-  key: string;
-  name: string;
-  path: string;
-  folder: boolean;
-  indent: boolean;
-  note?: string;
-}
-
-// The project as rows: each folder with its files under it, then the files at the top, then the
-// tests as one row.
-function treeRows(m: ClipModel): Row[] {
-  const rows: Row[] = [];
-  const dirs = [...new Set(m.files.filter((p) => p.includes("/")).map((p) => p.slice(0, p.lastIndexOf("/"))))].sort();
-  for (const dir of dirs) {
-    rows.push({ key: `dir:${dir}`, name: `${dir}/`, path: dir, folder: true, indent: false });
-    for (const p of m.files.filter((f) => f.slice(0, f.lastIndexOf("/")) === dir)) rows.push({ key: p, name: p.split("/").pop()!, path: p, folder: false, indent: true });
-  }
-  for (const p of m.files.filter((f) => !f.includes("/"))) rows.push({ key: p, name: p, path: p, folder: false, indent: false });
-  if (m.tests.length) rows.push({ key: "tests", name: "tests/", path: "tests", folder: true, indent: false, note: `${m.tests.length} test files` });
-  return rows;
-}
-
-function Tree({ rows, render }: { rows: Row[]; render: (r: Row, i: number) => { style?: CSSProperties; className?: string; strike?: number; tail?: ReactNode } }) {
+function Tree({ rows, render }: { rows: TreeRow[]; render: (r: TreeRow, i: number) => { style?: CSSProperties; className?: string; strike?: number; tail?: ReactNode } }) {
   return (
     <ul className="clip-tree">
       {rows.map((r, i) => {
@@ -175,7 +132,7 @@ function Audit({ t, m }: { t: number; m: ClipModel }) {
             className: found.length ? "flagged" : "",
             tail: found.map(([cat, n]) => (
               <span key={cat} className="clip-chip">
-                {valueLabel(cat)}
+                {kindLabel(cat)}
                 {n > 1 ? ` ×${n}` : ""}
               </span>
             )),
@@ -189,7 +146,7 @@ function Audit({ t, m }: { t: number; m: ClipModel }) {
             const n = seen.filter((c) => c.category === s.category).length;
             return (
               <li key={s.category} style={{ opacity: n ? 1 : 0.3 }}>
-                <span>{valueLabel(s.category)}</span>
+                <span>{kindLabel(s.category)}</span>
                 <b>{n}</b>
               </li>
             );

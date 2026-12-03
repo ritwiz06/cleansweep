@@ -121,6 +121,7 @@ export interface Metrics {
   tests: { passed: Pair; failing: number; newFailures: string[]; flaky: number; removed: string[] } | null;
   probes: { cases: number; coverage: number | null; measured: number; packages: number };
   publicApi: { checked: number; removed: string[] };
+  changes: { kept: number; rolledBack: number };
   verdict: string | null;
   finished: boolean;
 }
@@ -184,6 +185,7 @@ export function metrics(state: RunState, stats: Record<string, FileStat>, comple
       checked: kept.filter((p) => p.validation).length,
       removed: [...new Set(kept.flatMap((p) => p.validation?.checks?.public_api_removed || []))],
     },
+    changes: { kept: kept.length, rolledBack: state.packageOrder.filter((id) => state.packages[id].status === "rolled_back").length },
     verdict: state.verdict,
     finished: state.finished,
   };

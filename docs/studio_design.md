@@ -118,8 +118,14 @@ recording in Replay). The sidebar lists the Studio screens; the Phase 1 screens 
 
 Run screens (Replay, Live run) have one sticky band: Play, Next decision and the slider (the
 arrow keys move one event, Page Up / Page Down ten), the slop removed as one number with its bar,
-and the steps in words ("✓ Onboard › … › **Investigate** › Plan › …"), the done ones ticked and
-the current one bold. Three tabs follow: Project, Agents, Report. The project tree highlights
+the steps as chips (the done ones ticked, the current one filled with the accent: the same chips
+as clip mode) and, under them, the agent at work with one plain line ("Investigator #12 — reads
+bookshelf/commands.py"). Three tabs follow: Project, Agents, Report. Once the run has ended (a
+live run done, a replay at its end), a Result tab comes first and opens in place of Project (a
+tab the viewer picked stays open): the Before and After trees side by side (removed files struck
+through, changed files with their −N), the numbers (lines of code, Python files, tests passing,
+changes kept and rolled back) and the result in one line, with "Play the story" (clip mode, when
+the checks caught a change) and "See every change" (Before / after). The project tree highlights
 only the item at work and keeps it in view inside the tree's own box; the key is one small line
 at the top of the tree. Beside the tree, the item at work shows its latest decision, with the
 decision card (decisions, evidence, checks) behind "Show details". The agent graph draws each
@@ -130,8 +136,9 @@ message board, the items and the work packages behind their "Show" lines.
 
 Numbers: a row of numbers, where a screen still has one, is in equal columns: the value (20px,
 tabular) with a bar when it is a share of a budget, and a short sentence-case label under it.
-Before / after opens with a band of four numbers (lines of code, files, Python files, tests
-passing) at 28px with their change, green when it moved the right way. A run's outcome reads as
+Before / after opens with a band of numbers at 28px with their change, green when it moved the
+right way: lines of code, files, Python files and tests passing, each only when the run recorded
+it (never "not recorded"), then the changes kept and rolled back. Its details go in the tooltip. A run's outcome reads as
 what differs ("5 removed · 1 rolled back · −47 lines"); a badge appears only for an unusual
 result.
 
