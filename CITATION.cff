@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use CleanSweep or its benchmark, please cite it as below.
+title: "CleanSweep: an agent team that removes leftover code and checks every edit"
+type: software
+authors:
+  - family-names: Agarwal
+    given-names: Ritik
+  - name: "CSE 572 Group 30, Arizona State University"
+version: 3.0.3
+date-released: 2026-11-14
+repository-code: "https://github.com/ritwiz06/cleansweep"

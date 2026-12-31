@@ -9,6 +9,12 @@ Project phases: Phase 1 = release v1.0, Phase 2 = v2.0–v2.1, Phase 3 = v3.0 (g
 apply its result, keep per-project settings in `.cleansweep.yaml`, watch a repository, and use
 Studio, with screenshots of its screens.
 
+**[CleanSweep in detail](details.md).** The long version of the README: every command, how the judge
+and the Guard work, the results of all three phases and the full list of limitations.
+
+**[LLM setup](llm_setup.md).** The settings for any OpenAI-compatible endpoint or a local model, the
+models we measured, and how to check another one.
+
 **[Studio design](studio_design.md).** The rules every Studio screen follows: the type and
 spacing scales, the colors and glyphs of each item state in light and dark, the agent icons,
 motion and reduced motion, and legibility at 1280×720 on a projector.
@@ -48,7 +54,3 @@ Studio, the demo, the scripts by purpose, the committed results, the data splits
 tests.
 
 **[Changelog](../CHANGELOG.md).** Every release and what changed in it.
-
-**[Team pack](team/README.md).** For the four of us: start with the two-page
-[handoff](team/handoff.md), then setup on macOS, Windows and Linux, a guided tour, the project
-status, each member's tasks, how to contribute, the talk plan and the contribution log.

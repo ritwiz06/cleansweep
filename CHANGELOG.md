@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+A public repository; no result changes.
+
+- `CLEANSWEEP_LLM_*` settings for any OpenAI-compatible endpoint. The `VOYAGER_*` names still work.
+- A project's own commands no longer see the LLM key.
+- An endpoint that refuses the "reasoning off" option gets the request without it.
+- `scripts/tools/check_model.py` checks whether a model can drive the agents; `docs/llm_setup.md` has
+  the models measured so far.
+- `pyproject.toml` lists the dependencies, and a wheel now carries what it reads, Studio included.
+- A shorter README, with the earlier one in `docs/details.md`; the course team's working documents
+  are no longer in the tree.
+
 ## v3.0.3 (2026-11-14)
 
 Self-serve team handoff; no result changes.

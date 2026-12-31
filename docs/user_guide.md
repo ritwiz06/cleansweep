@@ -15,8 +15,8 @@ pip install -r requirements.txt && pip install -e .
 cleansweep --help
 ```
 
-For the LLM features, put an OpenAI-compatible endpoint in `.env` (`VOYAGER_API_KEY`,
-`VOYAGER_BASE_URL`, `VOYAGER_MODEL`); see the [README](../README.md#quick-start). Never commit
+For the LLM features, put an OpenAI-compatible endpoint in `.env` (`CLEANSWEEP_LLM_API_KEY`,
+`CLEANSWEEP_LLM_BASE_URL`, `CLEANSWEEP_LLM_MODEL`); see [LLM setup](llm_setup.md). Never commit
 `.env`. Without a key, `--no-llm` runs everything offline: the agents decide by rules.
 
 ## Clean a project
@@ -86,7 +86,7 @@ To run CleanSweep itself in a container, build the image once and mount the proj
 
 ```bash
 docker build -t cleansweep -f docker/Dockerfile .
-docker run --rm -e VOYAGER_API_KEY -e VOYAGER_BASE_URL -e VOYAGER_MODEL -v "$PWD:/project:ro" -v "$PWD-cleanup:/out" cleansweep clean /project --out /out
+docker run --rm -e CLEANSWEEP_LLM_API_KEY -e CLEANSWEEP_LLM_BASE_URL -e CLEANSWEEP_LLM_MODEL -v "$PWD:/project:ro" -v "$PWD-cleanup:/out" cleansweep clean /project --out /out
 ```
 
 Inside that container the project's code runs in the container itself, with the network the
@@ -154,7 +154,7 @@ budget: {llm: 150, minutes: 60, tests: 80}
 exclude: [tests/fixtures, docs/examples]  # folders the cleanup leaves alone
 test_args: "-m 'not slow'"                # extra pytest arguments
 install: auto                             # off: run the tests with CleanSweep's interpreter
-model: my-model                           # default: VOYAGER_MODEL
+model: my-model                           # default: CLEANSWEEP_LLM_MODEL
 ```
 
 The command line overrides the file (`--budget` per item; `--exclude` folders are added to the
