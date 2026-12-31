@@ -10,6 +10,8 @@ A public repository; no result changes.
 - `scripts/tools/check_model.py` checks whether a model can drive the agents; `docs/llm_setup.md` has
   the models measured so far.
 - `pyproject.toml` lists the dependencies, and a wheel now carries what it reads, Studio included.
+- The Docker image now has the dead-code, dependency and security detectors. It lacked them, so a
+  cleanup inside it found less.
 - A shorter README, with the earlier one in `docs/details.md`; the course team's working documents
   are no longer in the tree.
 

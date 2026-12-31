@@ -42,10 +42,10 @@ with reasoning off where the server allows it. The **toy clean** is one full run
 
 | Model | Where | Valid replies | Sensible tool | Median s | Toy clean |
 |---|---|---|---|---|---|
-| `qwen36-35b-a3b` | hosted, OpenAI-compatible | 10/10 | 9/10 | 13.1 | not rerun here; the model of every main experiment |
+| `qwen36-35b-a3b` | hosted, OpenAI-compatible | 10/10 | 9/10 | 13.1 | **works:** 9 of 9 edits, trap left alone, hidden tests unchanged, 111 s; the model of every main experiment |
 | `qwen3-vl:4b-instruct` | Ollama 0.34.0, M3 Pro, 18 GB | 10/10 (9 at first try) | 9/10 | 1.1 | **works:** 9 of 9 edits, trap rolled back, hidden tests unchanged, 148 s |
 | `qwen2.5-coder:7b` | same | 10/10 | 9/10 | 1.8 | **does not work:** its later replies broke the format, so nothing was applied |
-| `qwen3:8b` | same | 10/10 | 9/10 | 24.2 | not measured |
+| `qwen3:8b` | same | 10/10 | 9/10 | 24.2 | **works, slowly:** 8 of 9 edits, trap left alone, hidden tests unchanged, 524 s |
 
 Measured on 2026-12-31, one run each on a small project, so this says what can work, not how good
 the edits are. Speed depends on the machine and its load. No other model or server was tested: other

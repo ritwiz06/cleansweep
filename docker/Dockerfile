@@ -6,11 +6,9 @@
 FROM python:3.11
 
 WORKDIR /opt/cleansweep
-COPY requirements/core.txt requirements/core.txt
-RUN pip install --no-cache-dir -r requirements/core.txt
 COPY . .
 # editable, so the package finds configs/ next to it; the mounted project belongs to another user
-RUN pip install --no-cache-dir --no-deps -e . \
+RUN pip install --no-cache-dir -e . \
     && git config --system --add safe.directory '*'
 
 # this container is the sandbox: clean runs the project here (there is no Docker inside it)
