@@ -1,21 +1,68 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
 
 [project]
 name = "cleansweep"
-version = "0.1.0"
-description = "Safe cleanup of agent-written Python code"
+version = "3.0.3"
+description = "An agent team that removes leftover code from Python projects and checks every edit"
+readme = "README.md"
 requires-python = ">=3.11"
+keywords = ["code cleanup", "dead code", "refactoring", "llm agents", "differential testing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Software Development :: Quality Assurance",
+]
+# what `cleansweep clean` needs; requirements.txt adds the experiments' packages
+dependencies = [
+    "openai>=1.40",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "pytest>=8.0",
+    "coverage>=7.4",
+    "ruff>=0.6",
+    "tomlkit>=0.12",
+    "jsonschema>=4.20",
+    "langgraph>=1.2,<2",
+    "pandas>=2.1",
+    "vulture>=2.11",
+    "deptry>=0.20",
+    "bandit>=1.7",
+]
+
+[project.optional-dependencies]
+studio = ["fastapi>=0.140", "uvicorn>=0.30"]
+
+[project.urls]
+Repository = "https://github.com/ritwiz06/cleansweep"
+Changelog = "https://github.com/ritwiz06/cleansweep/blob/main/CHANGELOG.md"
 
 [project.scripts]
 cleansweep = "cleansweep.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/cleansweep"]
 
-[tool.setuptools.package-data]
-"*" = ["prompts/*.txt"]
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "scripts/tools/wheel_files.py"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/app",
+    "/configs",
+    "/demo",
+    "/results/data_summary",
+    "/scripts/tools/wheel_files.py",
+    "/tests/fixtures/toy_repo",
+    "/README.md",
+    "/LICENSE*",
+]
+exclude = ["/demo/replay/20261101_skill_seekers_case_study", "/app/studio/frontend/node_modules"]
+artifacts = ["/app/studio/frontend/dist"]
 
 [tool.ruff]
 line-length = 100
@@ -28,7 +75,7 @@ select = ["E", "F", "I", "B", "UP"]
 testpaths = ["tests"]
 norecursedirs = ["tests/fixtures", "demo", ".notes", ".cleansweep"]
 markers = [
-    "llm: calls the Voyager API",
+    "llm: calls the configured LLM",
     "docker: needs Docker",
     "network: downloads data",
     "slow: takes more than a few seconds",
