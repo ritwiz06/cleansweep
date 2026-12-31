@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -11,6 +10,7 @@ from cleansweep.core.io import save_json, to_dict
 from cleansweep.core.models import EditResult, SweepReport
 from cleansweep.guard import Guard
 from cleansweep.llm import get_client
+from cleansweep.llm.env import setting
 from cleansweep.ranking import load_ranker
 from cleansweep.reviewer import build_plan, propose_fix
 from cleansweep.reviewer.planner import scope_report
@@ -23,11 +23,11 @@ def _now() -> str:
 
 
 def make_llm(core_cfg: dict):
-    """The Voyager client when enabled (auto = only if a key is set), else None."""
+    """The LLM client when enabled (auto = only if a key is set), else None."""
     llm_cfg = core_cfg.get("llm", {})
     enabled = llm_cfg.get("enabled", "auto")
     if enabled == "auto":
-        enabled = bool(os.environ.get(llm_cfg.get("api_key_env", "VOYAGER_API_KEY")))
+        enabled = bool(setting(llm_cfg.get("api_key_env", "VOYAGER_API_KEY")))
     return get_client(llm_cfg) if enabled else None
 
 

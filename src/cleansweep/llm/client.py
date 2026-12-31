@@ -3,16 +3,18 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
 import re
 import sqlite3
 import threading
 import time
 from pathlib import Path
 
+from .env import ALIASES, setting
+
 log = logging.getLogger(__name__)
 
 FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
+TEMPLATE = "chat_template_kwargs"
 JSON_ONLY = "That was not valid JSON. Return valid JSON only."
 
 
@@ -77,7 +79,7 @@ class _Cache:
 
 
 class LLMClient:
-    """Voyager (OpenAI-compatible) chat client with retries and a disk cache."""
+    """Chat client for any OpenAI-compatible endpoint, with retries and a disk cache."""
 
     def __init__(
         self,
@@ -105,6 +107,7 @@ class LLMClient:
         self.max_calls = max_calls  # requests (cache hits are free); None: no limit
         self._cache = _Cache(cache_path) if cache_path else None
         self._seed_ok = True
+        self._template_ok = True
         self._usage = {"llm_calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
         self._usage_lock = threading.Lock()
         self._events: list[dict] = []  # retries and failures, for the run stats
@@ -129,6 +132,8 @@ class LLMClient:
         kwargs = {"model": self.model, "messages": messages, "temperature": temperature}
         if seed is not None and self._seed_ok:
             kwargs["seed"] = seed
+        if extra and not self._template_ok:
+            extra = {k: v for k, v in extra.items() if k != TEMPLATE}
         if extra:
             kwargs["extra_body"] = extra
         delay, attempt = 2.0, 0
@@ -140,6 +145,14 @@ class LLMClient:
                 if status == 400 and "seed" in kwargs and "seed" in str(exc).lower():
                     self._seed_ok = False
                     kwargs.pop("seed")
+                    continue
+                if status == 400 and TEMPLATE in (extra or {}) and TEMPLATE in str(exc):
+                    # a vLLM option (reasoning off) that some endpoints refuse
+                    self._template_ok = False
+                    kwargs.pop("extra_body")
+                    extra = {k: v for k, v in extra.items() if k != TEMPLATE}
+                    if extra:
+                        kwargs["extra_body"] = extra
                     continue
                 if not _retryable(exc) or attempt >= self.max_retries:
                     self._event("failure", exc, attempt)
@@ -219,20 +232,22 @@ class LLMClient:
 
 
 def get_client(cfg: dict | None = None) -> LLMClient:
-    """Build the Voyager client from config and environment (.env is loaded by load_config)."""
+    """Build the client from config and environment (.env is loaded by load_config)."""
     cfg = cfg or {}
     model_env = (
         cfg.get("alt_model_env", "VOYAGER_MODEL_ALT")
         if cfg.get("alt")
         else cfg.get("model_env", "VOYAGER_MODEL")
     )
-    model = os.environ.get(model_env)
-    api_key = os.environ.get(cfg.get("api_key_env", "VOYAGER_API_KEY"))
+    model = setting(model_env)
+    key_env = cfg.get("api_key_env", "VOYAGER_API_KEY")
+    api_key = setting(key_env)
     if not model or not api_key:
-        raise RuntimeError(f"set {model_env} and VOYAGER_API_KEY in .env to use the LLM")
+        names = [ALIASES.get(n, n) for n in (model_env, key_env)]
+        raise RuntimeError(f"set {names[0]} and {names[1]} in .env to use the LLM")
     return LLMClient(
         model=model,
-        base_url=os.environ.get(cfg.get("base_url_env", "VOYAGER_BASE_URL")),
+        base_url=setting(cfg.get("base_url_env", "VOYAGER_BASE_URL")),
         api_key=api_key,
         cache_path=cfg.get("cache_path", ".cleansweep/llm_cache.sqlite"),
         max_retries=cfg.get("max_retries", 2),
