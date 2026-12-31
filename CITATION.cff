@@ -8,4 +8,5 @@ authors:
   - name: "CSE 572 Group 30, Arizona State University"
 version: 3.0.3
 date-released: 2026-11-14
+license: MIT
 repository-code: "https://github.com/ritwiz06/cleansweep"

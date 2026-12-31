@@ -6,7 +6,7 @@ reported table and figure rebuilds byte-identical in its new place.
 ```
 cleansweep/
 ├── README.md, CHANGELOG.md, CODEOWNERS   overview and quick start; release notes; review owners
-├── ROADMAP.md, CITATION.cff              planned work; how to cite
+├── ROADMAP.md, CITATION.cff, LICENSE     planned work; how to cite; MIT
 ├── CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md   for contributors
 ├── .env.example                          the LLM settings to copy into .env
 ├── pyproject.toml                        package metadata, ruff and pytest settings

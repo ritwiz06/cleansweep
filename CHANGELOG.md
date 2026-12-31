@@ -4,6 +4,7 @@
 
 A public repository; no result changes.
 
+- MIT license.
 - `CLEANSWEEP_LLM_*` settings for any OpenAI-compatible endpoint. The `VOYAGER_*` names still work.
 - A project's own commands no longer see the LLM key.
 - An endpoint that refuses the "reasoning off" option gets the request without it.

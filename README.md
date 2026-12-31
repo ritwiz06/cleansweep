@@ -129,3 +129,4 @@ It builds on [AIDev](https://huggingface.co/datasets/hao-li/AIDev) (CC BY 4.0),
 
 To cite CleanSweep, use [CITATION.cff](CITATION.cff) or GitHub's "Cite this repository" button.
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md).
+License: [MIT](LICENSE).
