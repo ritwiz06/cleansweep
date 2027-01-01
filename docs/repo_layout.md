@@ -31,7 +31,7 @@ cleansweep/
 │   ├── mining/                           review-comment mining: requests, taxonomy, rules
 │   ├── live.py                           runs one v1 sweep and logs each step (Studio's v1 sweeps)
 │   ├── runlog.py                         reads recorded runs: v1 event logs, sweep reports, scores
-│   └── cli.py                            `cleansweep sweep | plan | show | clean | watch | studio`
+│   └── cli.py                            `cleansweep clean | watch | studio | research`
 ├── app/
 │   └── studio/                           CleanSweep Studio (replaced the dashboard, R16): server.py
 │       │                                 (FastAPI app, `cleansweep studio`), files.py (allowed
