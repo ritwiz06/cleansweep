@@ -218,6 +218,15 @@ def test_inline_script_metadata_is_not_commented_code(tmp_path):
     assert [(i.unit.start_line, i.unit.end_line) for i in items] == [(7, 8)]
 
 
+def test_code_that_the_comment_above_explains_is_a_suggestion_unless_it_calls_it_old(tmp_path):
+    files = {
+        "a.py": "x = 1\n# add your settings here\n# run(1)\n",
+        "b.py": "x = 1\n# the old version\n# run(1)\n",
+    }
+    items = detect_commented_code(_repo(tmp_path, files))
+    assert {i.unit.path: i.lane for i in items} == {"a.py": "suggest", "b.py": "safe"}
+
+
 def test_examples_settings_and_value_notes_are_not_removed_as_code(tmp_path):
     files = {
         "pkg/m.py": "# For example:\n# run(1)\nx = 1\n# (table, column(s), other)\ny = 2\n",

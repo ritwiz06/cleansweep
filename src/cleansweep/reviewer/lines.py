@@ -27,6 +27,7 @@ TODO = re.compile(r"#\s*(TODO|FIXME|XXX|HACK)\b", re.IGNORECASE)
 CODE_HINT = re.compile(
     r"(=|\(|\)|:\s*$|^\s*(import|from|return|def|class|for|while|if|elif|else|try|except|raise|print)\b)"
 )
+OLD_CODE = re.compile(r"\b(old|previous|legacy|disabled|unused|no longer)\b", re.I)
 SKIP_COMMENT = re.compile(
     r"^#\s*(!|-\*-|type:|noqa|pragma|pylint|fmt:|isort|mypy|ruff)", re.IGNORECASE
 )
@@ -432,7 +433,8 @@ def detect_commented_code(repo_dir: str, paths: list[str] | None = None) -> list
                 start, end = block[a][0], block[b - 1][0]
                 new = lines[: start - 1] + lines[end:]
                 why, lane = f"{end - start + 1} lines of commented-out code.", "safe"
-                if a and block[a - 1][2].rstrip().endswith(":") or _sphinx_conf(path):
+                explained = a and not OLD_CODE.search(block[a - 1][2])
+                if explained or _sphinx_conf(path):
                     why, lane = f"{why} It may be an example or a setting to turn on.", "suggest"
                 patch = _unified(path, lines, new)
                 evidence = [f"comment lines {start}-{end} parse as Python"]
