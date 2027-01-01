@@ -5,7 +5,7 @@ import os
 import re
 import tomllib
 from collections import defaultdict, deque
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -73,6 +73,19 @@ def module_name(path: str) -> str:
     return mod[: -len(".__init__")] if mod.endswith(".__init__") else mod
 
 
+def import_names(path: str, files: Collection[str]) -> list[str]:
+    """Every dotted name code can import a file by: its path from the repository root, then from
+    each leading folder that is not a package (src/pkg/mod.py: "src.pkg.mod" and "pkg.mod")."""
+    folders = path.split("/")[:-1]
+    parts = module_name(path).split(".")
+    names = [".".join(parts)]
+    for i in range(1, min(len(folders) + 1, len(parts))):
+        if "/".join([*folders[:i], "__init__.py"]) in files:
+            break
+        names.append(".".join(parts[i:]))
+    return names
+
+
 @dataclass
 class _Module:
     path: str
@@ -95,6 +108,8 @@ class CodeGraph:
         self.imported_by: dict[str, set[str]] = defaultdict(set)  # file -> files importing it
         self.entries: set[str] = set()
         self.modules: dict[str, _Module] = {}
+        self.by_name: dict[str, _Module] = {}  # every name a module can be imported by
+        self._import_tops: set[str] = set()  # first parts of the project's absolute imports
         self._reachable: set[str] = set()
         self._dynamic: set[str] = set()
         self._framework: dict[str, str] = {}  # method key -> framework that calls it by name
@@ -141,6 +156,13 @@ class CodeGraph:
 
     def file_of(self, unit_key: str) -> str:
         return unit_key.split("::", 1)[0]
+
+    def import_name(self, path: str) -> str:
+        """The name this project's code imports a file by; without an import to go by, the src
+        layout's."""
+        names = import_names(path, self.modules)
+        used = (n for n in names if n.split(".")[0] in self._import_tops)
+        return next(used, import_name(path))
 
     def _edge(self, src: str, dst: str) -> None:
         if src != dst and dst in self._units:
@@ -196,7 +218,6 @@ def build_graph(repo_dir: str) -> CodeGraph:
     g = CodeGraph(repo_dir)
     root = Path(repo_dir)
     files = iter_py_files(root)
-    by_name: dict[str, _Module] = {}
     for path in files:
         try:
             tree = ast.parse((root / path).read_text(encoding="utf-8", errors="replace"))
@@ -204,15 +225,16 @@ def build_graph(repo_dir: str) -> CodeGraph:
             tree = None
         mod = _Module(path=path, name=module_name(path), tree=tree)
         g.modules[path] = mod
-        by_name[mod.name] = mod
         end = len(tree.body) and tree.body[-1].end_lineno if tree else None
         g._units[path] = CodeUnit(path=path, kind="file", start_line=1, end_line=end)
+    by_name = g.by_name = _modules_by_name(g.modules)
     known = set(by_name)
     for mod in g.modules.values():
         if mod.tree is None:
             continue
         _collect_defs(mod)
         _collect_aliases(mod, known)
+        g._import_tops |= _absolute_tops(mod.tree)
         for qual, node in mod.defs.items():
             kind = "class" if isinstance(node, ast.ClassDef) else "function"
             start = min([node.lineno, *(d.lineno for d in node.decorator_list)])
@@ -231,6 +253,26 @@ def build_graph(repo_dir: str) -> CodeGraph:
     _find_framework_callbacks(g, by_name)
     _compute_reachable(g)
     return g
+
+
+def _modules_by_name(modules: dict[str, _Module]) -> dict[str, _Module]:
+    """Import name -> module. A shorter name that two files share names neither of them."""
+    full = {m.name: m for m in modules.values()}
+    short: dict[str, list[_Module]] = defaultdict(list)
+    for path, mod in modules.items():
+        for name in import_names(path, modules)[1:]:
+            short[name].append(mod)
+    return {name: mods[0] for name, mods in short.items() if len(mods) == 1} | full
+
+
+def _absolute_tops(tree: ast.Module) -> set[str]:
+    tops = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            tops |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+            tops.add(node.module.split(".")[0])
+    return tops
 
 
 def _target_key(by_name: dict[str, _Module], module: str, name: str | None = None) -> str | None:
@@ -343,10 +385,9 @@ def _find_entries(g: CodeGraph, root: Path) -> None:
             scripts = tomllib.loads(pyproject.read_text()).get("project", {}).get("scripts", {})
         except tomllib.TOMLDecodeError:
             scripts = {}
-        by_name = {m.name: m for m in g.modules.values()}
         for spec in scripts.values():
             module, _, func = spec.partition(":")
-            if key := _target_key(by_name, module.strip(), func.strip() or None):
+            if key := _target_key(g.by_name, module.strip(), func.strip() or None):
                 g.entries.add(key)
 
 
@@ -378,7 +419,7 @@ def _find_dynamic(g: CodeGraph, by_name: dict[str, _Module]) -> None:
         node = mod.defs.get(unit.name) if unit.name else None
         if (
             name in g._strings
-            or module_name(unit.path) in g._strings
+            or not g._strings.isdisjoint(import_names(unit.path, g.modules))
             or any(name.startswith(p) for p in g._prefixes)
             or (unit.name and mod.uses_dynamic)
             or mod.has_getattr_hook

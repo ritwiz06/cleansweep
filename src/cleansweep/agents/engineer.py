@@ -11,7 +11,6 @@ from pathlib import Path
 
 import jsonschema
 
-from cleansweep.analysis.graph import module_name
 from cleansweep.core.models import EditResult
 from cleansweep.guard import apply_edit
 from cleansweep.guard.difftest import defs, segment
@@ -70,7 +69,7 @@ def _rewrite_task(rt, item, text: str) -> str | None:
         return None
     return (
         f"File {item.unit.path}:\n```python\n{text}\n```\n"
-        f"The kept copy, `{keep_name}` in {keep_path} (module {module_name(keep_path)}):\n"
+        f"The kept copy, `{keep_name}` in {keep_path} (module {rt.graph.import_name(keep_path)}):\n"
         f"```python\n{segment(keep_text, node)}\n```\n"
         f"Remove the duplicate `{item.unit.name}` from {item.unit.path} and make its uses in this "
         f"file use the kept copy instead. Evidence: {'; '.join(item.evidence[:4])}"

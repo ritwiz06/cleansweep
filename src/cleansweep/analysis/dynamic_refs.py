@@ -100,7 +100,7 @@ class _Resolver:
     def __init__(self, graph: CodeGraph):
         self.g = graph
         self.root = Path(graph.repo_dir)
-        self.by_name = {m.name: m for m in graph.modules.values()}
+        self.by_name = graph.by_name
         self.dotted = dict(self.by_name)  # module names, plus src-layout import names
         for mod in graph.modules.values():
             self.dotted.setdefault(import_name(mod.path), mod)
