@@ -3,7 +3,8 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "cleansweep"
+# "cleansweep" is taken on PyPI; the import and the command are still `cleansweep`
+name = "cleansweep-agents"
 version = "3.0.3"
 description = "An agent team that removes leftover code from Python projects and checks every edit"
 readme = "README.md"
