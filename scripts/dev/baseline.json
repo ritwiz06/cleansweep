@@ -1,0 +1,883 @@
+{
+ "Telegram-Snowball-Sampling-s1": {
+  "budget_exhausted": 1,
+  "candidates": 45,
+  "case": "Telegram-Snowball-Sampling-s1",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "src/telegram_snowball_sampling/config.py::textwrap::unused_import",
+   "src/telegram_snowball_sampling/database.py::L609-609::debug_leftover",
+   "src/telegram_snowball_sampling/database.py::L614-616::commented_code",
+   "src/telegram_snowball_sampling/main.py::L826-826::unused_variable",
+   "src/telegram_snowball_sampling/project_paths.py::_unused_cedar1::dead_code",
+   "src/telegram_snowball_sampling/scratch_cedar1.py::::leftover_file"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 16,
+  "minutes": 3.5,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 61,
+  "requests_sent": 61,
+  "stopped": null,
+  "test_runs": 13,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "Telegram-Snowball-Sampling-s2": {
+  "budget_exhausted": 1,
+  "candidates": 45,
+  "case": "Telegram-Snowball-Sampling-s2",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "src/telegram_snowball_sampling/config.py::_unused_amber2::dead_code",
+   "src/telegram_snowball_sampling/database.py::L609-609::debug_leftover",
+   "src/telegram_snowball_sampling/database.py::L614-616::commented_code",
+   "src/telegram_snowball_sampling/main.py::L826-826::unused_variable",
+   "src/telegram_snowball_sampling/scratch_amber2.py::::leftover_file",
+   "src/telegram_snowball_sampling/utils.py::textwrap::unused_import"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 16,
+  "minutes": 4.2,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 58,
+  "requests_sent": 58,
+  "stopped": null,
+  "test_runs": 13,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "ai-goofish-monitor-s1": {
+  "budget_exhausted": 2,
+  "candidates": 340,
+  "case": "ai-goofish-monitor-s1",
+  "edits": [
+   "requirements.txt::coverage::unused_dependency",
+   "requirements.txt::jinja2::unused_dependency",
+   "requirements.txt::pytest-asyncio::unused_dependency",
+   "requirements.txt::python-socks::unused_dependency",
+   "requirements.txt::pyzbar::unused_dependency",
+   "requirements.txt::qrcode::unused_dependency",
+   "requirements.txt::tabulate::unused_dependency",
+   "src/ai_handler.py::src.utils.convert_goofish_link::unused_import",
+   "src/ai_handler.py::urllib.parse.parse_qsl::unused_import",
+   "src/ai_handler.py::urllib.parse.urlencode::unused_import",
+   "src/ai_handler.py::urllib.parse.urlparse::unused_import",
+   "src/ai_handler.py::urllib.parse.urlunparse::unused_import",
+   "src/api/dependencies.py::fastapi.Depends::unused_import",
+   "src/api/dependencies.py::get_ai_service::dead_code",
+   "src/api/dependencies.py::get_notification_service::dead_code",
+   "src/api/routes/settings.py::src.services.ai_request_compat.is_responses_api_unsupported_error::unused_import",
+   "src/api/routes/websocket.py::L28-28::unused_variable",
+   "src/app.py::fastapi.templating.Jinja2Templates::unused_import",
+   "src/domain/repositories/task_repository.py::aiofiles::unused_import",
+   "src/domain/repositories/task_repository.py::json::unused_import",
+   "src/infrastructure/config/env_manager.py::EnvManager.delete_keys::dead_code",
+   "src/infrastructure/external/ai_client.py::datetime.datetime::unused_import",
+   "src/infrastructure/persistence/json_task_repository.py::JsonTaskRepository::dead_code",
+   "src/parsers.py::L34-34::unused_variable",
+   "src/prompt_utils.py::_unused_cedar1::dead_code",
+   "src/prompt_utils.py::update_config_with_new_task::dead_code",
+   "src/scraper.py::L437-437::unused_variable",
+   "src/scraper.py::L448-448::unused_variable",
+   "src/scratch_cedar1.py::::leftover_file",
+   "src/services/ai_service.py::AIAnalysisService.analyze_product::dead_code",
+   "src/services/dashboard_payloads.py::_collect_record_metrics::dead_code",
+   "src/services/price_history_service.py::build_price_history_path::dead_code",
+   "src/services/result_export_service.py::L66-66::debug_leftover",
+   "src/services/result_export_service.py::L71-73::commented_code",
+   "src/services/scheduler_service.py::textwrap::unused_import",
+   "tests/conftest.py::os::unused_import"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 256,
+  "minutes": 5.7,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 139,
+  "requests_sent": 139,
+  "stopped": null,
+  "test_runs": 31,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": [
+   "requirements.txt::coverage::unused_dependency"
+  ]
+ },
+ "ai-goofish-monitor-s2": {
+  "budget_exhausted": 2,
+  "candidates": 340,
+  "case": "ai-goofish-monitor-s2",
+  "edits": [
+   "requirements.txt::jinja2::unused_dependency",
+   "requirements.txt::pytest-asyncio::unused_dependency",
+   "requirements.txt::python-socks::unused_dependency",
+   "requirements.txt::pyzbar::unused_dependency",
+   "requirements.txt::qrcode::unused_dependency",
+   "requirements.txt::tabulate::unused_dependency",
+   "src/ai_handler.py::src.utils.convert_goofish_link::unused_import",
+   "src/ai_handler.py::urllib.parse.parse_qsl::unused_import",
+   "src/ai_handler.py::urllib.parse.urlencode::unused_import",
+   "src/ai_handler.py::urllib.parse.urlparse::unused_import",
+   "src/ai_handler.py::urllib.parse.urlunparse::unused_import",
+   "src/api/dependencies.py::fastapi.Depends::unused_import",
+   "src/api/dependencies.py::get_ai_service::dead_code",
+   "src/api/dependencies.py::get_notification_service::dead_code",
+   "src/api/routes/login_state.py::_unused_amber2::dead_code",
+   "src/api/routes/scratch_amber2.py::::leftover_file",
+   "src/api/routes/settings.py::src.services.ai_request_compat.is_responses_api_unsupported_error::unused_import",
+   "src/api/routes/websocket.py::L28-28::unused_variable",
+   "src/app.py::fastapi.templating.Jinja2Templates::unused_import",
+   "src/domain/repositories/task_repository.py::aiofiles::unused_import",
+   "src/domain/repositories/task_repository.py::json::unused_import",
+   "src/infrastructure/config/env_manager.py::EnvManager.delete_keys::dead_code",
+   "src/infrastructure/external/ai_client.py::datetime.datetime::unused_import",
+   "src/infrastructure/external/notification_clients/gotify_client.py::textwrap::unused_import",
+   "src/infrastructure/persistence/json_task_repository.py::JsonTaskRepository::dead_code",
+   "src/parsers.py::L34-34::unused_variable",
+   "src/prompt_utils.py::update_config_with_new_task::dead_code",
+   "src/scraper.py::L437-437::unused_variable",
+   "src/scraper.py::L448-448::unused_variable",
+   "src/services/ai_service.py::AIAnalysisService.analyze_product::dead_code",
+   "src/services/dashboard_payloads.py::_collect_record_metrics::dead_code",
+   "src/services/price_history_service.py::build_price_history_path::dead_code",
+   "src/services/result_storage_service.py::L480-480::debug_leftover",
+   "src/services/result_storage_service.py::L485-487::commented_code",
+   "tests/conftest.py::os::unused_import"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 255,
+  "minutes": 15.0,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 140,
+  "requests_sent": 140,
+  "stopped": null,
+  "test_runs": 32,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "dropkit-s1": {
+  "budget_exhausted": 0,
+  "candidates": 30,
+  "case": "dropkit-s1",
+  "edits": [
+   "dropkit/config.py::L362-364::commented_code"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 0
+  },
+  "kind": "injected",
+  "lines_removed": 3,
+  "minutes": 0.5,
+  "plants": {
+   "missed": [
+    "leftover_file",
+    "dead_code",
+    "duplicate",
+    "unused_import",
+    "debug_leftover",
+    "unused_dependency"
+   ],
+   "slop": 7,
+   "slop_removed": 1,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 49,
+  "requests_sent": 49,
+  "stopped": null,
+  "test_runs": 3,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "not verified by tests",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "dropkit-s2": {
+  "budget_exhausted": 1,
+  "candidates": 30,
+  "case": "dropkit-s2",
+  "edits": [
+   "dropkit/config.py::L362-364::commented_code"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 0
+  },
+  "kind": "injected",
+  "lines_removed": 3,
+  "minutes": 2.7,
+  "plants": {
+   "missed": [
+    "leftover_file",
+    "dead_code",
+    "duplicate",
+    "unused_import",
+    "debug_leftover",
+    "unused_dependency"
+   ],
+   "slop": 7,
+   "slop_removed": 1,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 59,
+  "requests_sent": 59,
+  "stopped": null,
+  "test_runs": 3,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "not verified by tests",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "easy-code-reader-s1": {
+  "budget_exhausted": 0,
+  "candidates": 42,
+  "case": "easy-code-reader-s1",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "src/easy_code_reader/cache.py::L120-120::debug_leftover",
+   "src/easy_code_reader/cache.py::L125-127::commented_code",
+   "src/easy_code_reader/config.py::_unused_cedar1::dead_code",
+   "src/easy_code_reader/decompiler.py::textwrap::unused_import",
+   "src/easy_code_reader/scratch_cedar1.py::::leftover_file",
+   "src/easy_code_reader/server.py::EasyCodeReaderServer._get_jar_path::dead_code",
+   "src/easy_code_reader/server.py::EasyCodeReaderServer._get_sources_jar_path::dead_code",
+   "tests/test_cache.py::pathlib.Path::unused_import"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 22,
+  "minutes": 2.0,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 42,
+  "requests_sent": 42,
+  "stopped": null,
+  "test_runs": 13,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "easy-code-reader-s2": {
+  "budget_exhausted": 2,
+  "candidates": 42,
+  "case": "easy-code-reader-s2",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "src/easy_code_reader/cache.py::textwrap::unused_import",
+   "src/easy_code_reader/decompiler.py::L147-147::debug_leftover",
+   "src/easy_code_reader/decompiler.py::L152-154::commented_code",
+   "src/easy_code_reader/scratch_amber2.py::::leftover_file",
+   "src/easy_code_reader/server.py::EasyCodeReaderServer._get_jar_path::dead_code",
+   "src/easy_code_reader/server.py::EasyCodeReaderServer._get_sources_jar_path::dead_code",
+   "tests/test_decompiler.py::subprocess::unused_import"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 15,
+  "minutes": 5.2,
+  "plants": {
+   "missed": [
+    "dead_code",
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 5,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 46,
+  "requests_sent": 46,
+  "stopped": null,
+  "test_runs": 12,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "healthchecks": {
+  "budget_exhausted": 111,
+  "candidates": 231,
+  "case": "healthchecks",
+  "edits": [
+   "hc/accounts/models.py::Profile.is_past_over_limit_grace::dead_code",
+   "hc/accounts/models.py::Project.dashboard_url::dead_code",
+   "hc/api/admin.py::ErrorFilter.lookups::dead_code",
+   "hc/api/forms.py::TimestampField.to_python::dead_code",
+   "hc/api/management/commands/sendreports.py::django.db.models.Q::unused_import",
+   "hc/api/tests/test_smtpd.py::unittest.mock.Mock::unused_import",
+   "hc/api/transports.py::RemovedTransport::dead_code",
+   "hc/integrations/shell/transport.py::L18-21::redundant_check",
+   "hc/integrations/shell/transport.py::hc.lib.string.replace::unused_import",
+   "hc/integrations/shell/transport.py::os::unused_import",
+   "hc/integrations/webhook/forms.py::HeadersField.to_python::dead_code",
+   "hc/lib/s3.py::L114-114::debug_leftover",
+   "hc/lib/statsd.py::NoopClient.pipeline::dead_code",
+   "hc/logs/tests/test_sendlogs.py::datetime.timedelta::unused_import",
+   "requirements.txt::PyJWT::unused_dependency",
+   "requirements.txt::django-compressor::unused_dependency"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 14
+  },
+  "kind": "project",
+  "lines_removed": 80,
+  "minutes": 10.9,
+  "probes_not_run": 5,
+  "requests": 150,
+  "requests_sent": 150,
+  "stopped": null,
+  "test_runs": 18,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": [
+   "hc/api/admin.py::ErrorFilter.lookups::dead_code",
+   "hc/api/forms.py::TimestampField.to_python::dead_code",
+   "hc/integrations/webhook/forms.py::HeadersField.to_python::dead_code",
+   "hc/lib/statsd.py::NoopClient.pipeline::dead_code",
+   "requirements.txt::PyJWT::unused_dependency",
+   "requirements.txt::django-compressor::unused_dependency"
+  ]
+ },
+ "keyring": {
+  "budget_exhausted": 0,
+  "candidates": 46,
+  "case": "keyring",
+  "edits": [
+   "keyring/backend.py::L136-136::commented_code"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 9
+  },
+  "kind": "project",
+  "lines_removed": 1,
+  "minutes": 9.0,
+  "probes_not_run": 0,
+  "requests": 105,
+  "requests_sent": 105,
+  "stopped": null,
+  "test_runs": 6,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "microblog": {
+  "budget_exhausted": 0,
+  "candidates": 110,
+  "case": "microblog",
+  "edits": [
+   "app/auth/forms.py::RegistrationForm.validate_email::dead_code",
+   "migrations/env.py::L18-19::commented_code",
+   "migrations/env.py::L27-27::commented_code",
+   "requirements.txt::PyJWT::unused_dependency",
+   "requirements.txt::PySocks::unused_dependency",
+   "requirements.txt::aiosmtpd::unused_dependency",
+   "requirements.txt::email-validator::unused_dependency",
+   "requirements.txt::httpie::unused_dependency",
+   "requirements.txt::psycopg2-binary::unused_dependency"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 0
+  },
+  "kind": "project",
+  "lines_removed": 15,
+  "minutes": 9.6,
+  "probes_not_run": 0,
+  "requests": 142,
+  "requests_sent": 142,
+  "stopped": null,
+  "test_runs": 73,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": [
+   "app/auth/forms.py::RegistrationForm.validate_email::dead_code",
+   "migrations/env.py::L18-19::commented_code",
+   "migrations/env.py::L27-27::commented_code",
+   "requirements.txt::PyJWT::unused_dependency",
+   "requirements.txt::email-validator::unused_dependency",
+   "requirements.txt::psycopg2-binary::unused_dependency"
+  ]
+ },
+ "posting": {
+  "budget_exhausted": 163,
+  "candidates": 286,
+  "case": "posting",
+  "edits": [
+   "src/posting/widgets/collection/browser.py::CollectionTree.action_delete_request::dead_code",
+   "src/posting/widgets/collection/browser.py::CollectionTree.action_quick_duplicate_request::dead_code",
+   "src/posting/widgets/collection/browser.py::CollectionTree.scroll_to_line::dead_code",
+   "src/posting/widgets/collection/new_request_modal.py::L47-49::redundant_check",
+   "src/posting/widgets/datatable.py::textual.markup.escape::unused_import",
+   "src/posting/widgets/request/request_auth.py::textual.types.InputValidationOn::unused_import",
+   "src/posting/widgets/request/request_editor.py::posting.widgets.request.url_bar.UrlInput::unused_import",
+   "src/posting/widgets/request/request_editor.py::rich.text.Text::unused_import",
+   "src/posting/widgets/response/script_output.py::textual.binding.Binding::unused_import"
+  ],
+  "held_out": {
+   "changed": [
+    "tests.test_body_completion_options::test_body_completion_follows_substitution_option[form-body-editor]",
+    "tests.test_body_completion_options::test_body_completion_follows_substitution_option[text-body-editor]",
+    "tests.test_curl_flags_ui::test_curl_flags_before_url_paste",
+    "tests.test_environment_palette::test_environment_submenu",
+    "tests.test_release_integration::test_history_retains_literal_body_option_and_resends_using_new_environment",
+    "tests.test_release_integration::test_session_override_survives_switch_and_completion_uses_current_values",
+    "tests.test_resave_deleted_request::test_resave_deleted_open_request[False]",
+    "tests.test_resave_deleted_request::test_resave_deleted_open_request[True]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[combined-directory]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[combined-file]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[encrypted-directory]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[encrypted-file]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[encrypted_combined-directory]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[encrypted_combined-file]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[separate-directory]",
+    "tests.test_ssl::test_client_certificate_with_custom_ca[separate-file]",
+    "tests.test_ssl::test_client_certificate_with_environment_ca",
+    "tests.test_ssl::test_client_certificate_with_verification_disabled",
+    "tests.test_ssl::test_custom_ca_still_checks_hostname",
+    "tests.test_ssl::test_custom_ca_without_client_certificate",
+    "tests.test_ssl::test_encrypted_combined_certificate_with_environment_ca",
+    "tests.test_ssl::test_untrusted_server_is_rejected",
+    "tests.test_variables_editor::test_add_first_variable_and_replace_duplicate_name",
+    "tests.test_variables_editor::test_invalid_name_keeps_the_draft_without_adding_a_row",
+    "tests.test_variables_editor::test_reload_updates_filtered_table_and_keeps_an_edit_draft",
+    "tests.test_variables_editor::test_revert_uses_the_current_environment_file",
+    "tests.test_variables_editor::test_secret_edit_cancel_copy_and_save_use_real_value",
+    "tests.test_variables_editor::test_switching_rows_keeps_the_new_row_in_edit_mode",
+    "tests.test_variables_editor::test_undo_preserves_type_and_survives_reopening"
+   ],
+   "passing": 103
+  },
+  "kind": "project",
+  "lines_removed": 67,
+  "minutes": 28.0,
+  "probes_not_run": 7,
+  "requests": 150,
+  "requests_sent": 150,
+  "stopped": "engineer failed: CalledProcessError: Command '['git', '-c', 'user.name=cleansweep', '-c', 'user.email=cleansweep@localhost', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', '-c', 'gc.auto=0', '-c', 'filter.lfs.required=false', '-c', 'filter.lfs.clean=', '-c', 'filter.lfs.smudge=', '-c', 'filter.lfs.process=', 'apply', '--cached', '--binary', '-']' returned non-zero exit status 128.",
+  "test_runs": 5,
+  "undefined_names": [],
+  "undone_but_delivered": [
+   "P7"
+  ],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": [
+   "src/posting/widgets/collection/browser.py::CollectionTree.action_delete_request::dead_code",
+   "src/posting/widgets/collection/browser.py::CollectionTree.action_quick_duplicate_request::dead_code",
+   "src/posting/widgets/collection/browser.py::CollectionTree.scroll_to_line::dead_code"
+  ]
+ },
+ "slop-guard-s1": {
+  "budget_exhausted": 3,
+  "candidates": 43,
+  "case": "slop-guard-s1",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "src/slop_guard/document.py::textwrap::unused_import",
+   "src/slop_guard/rules/paragraph/structural_pattern.py::L398-398::debug_leftover",
+   "src/slop_guard/rules/paragraph/structural_pattern.py::L403-405::commented_code",
+   "src/slop_guard/rules/word/scratch_cedar1.py::::leftover_file",
+   "src/slop_guard/rules/word/slop_word.py::_unused_cedar1::dead_code"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 16,
+  "minutes": 2.3,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 72,
+  "requests_sent": 72,
+  "stopped": null,
+  "test_runs": 12,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "slop-guard-s2": {
+  "budget_exhausted": 3,
+  "candidates": 43,
+  "case": "slop-guard-s2",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "src/slop_guard/rules/fitting.py::L412-412::debug_leftover",
+   "src/slop_guard/rules/fitting.py::L417-419::commented_code",
+   "src/slop_guard/rules/passage/phrase_reuse.py::textwrap::unused_import",
+   "src/slop_guard/scratch_amber2.py::::leftover_file"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 9,
+  "minutes": 5.7,
+  "plants": {
+   "missed": [
+    "dead_code",
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 5,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 73,
+  "requests_sent": 73,
+  "stopped": null,
+  "test_runs": 10,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "sqlite-utils": {
+  "budget_exhausted": 0,
+  "candidates": 64,
+  "case": "sqlite-utils",
+  "edits": [
+   "docs/conf.py::L102-102::commented_code",
+   "docs/conf.py::L162-162::commented_code",
+   "docs/conf.py::L19-21::commented_code",
+   "docs/conf.py::L28-28::commented_code",
+   "sqlite_utils/cli_migrations.py::::format",
+   "sqlite_utils/create_table_parser.py::L854-856::redundant_check",
+   "sqlite_utils/db.py::L333-333::commented_code",
+   "sqlite_utils/migrations.py::L695-695::commented_code",
+   "tests/test_cli_memory.py::::format",
+   "tests/test_cli_migrate.py::::format",
+   "tests/test_create.py::::format",
+   "tests/test_transform.py::::format"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 938
+  },
+  "kind": "project",
+  "lines_removed": 9,
+  "minutes": 6.0,
+  "probes_not_run": 0,
+  "requests": 38,
+  "requests_sent": 38,
+  "stopped": null,
+  "test_runs": 10,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": [
+   "docs/conf.py::L102-102::commented_code",
+   "docs/conf.py::L162-162::commented_code",
+   "docs/conf.py::L19-21::commented_code",
+   "docs/conf.py::L28-28::commented_code",
+   "sqlite_utils/cli_migrations.py::::format",
+   "sqlite_utils/db.py::L333-333::commented_code",
+   "sqlite_utils/migrations.py::L695-695::commented_code",
+   "tests/test_cli_memory.py::::format",
+   "tests/test_cli_migrate.py::::format",
+   "tests/test_create.py::::format",
+   "tests/test_transform.py::::format"
+  ]
+ },
+ "toy-s1": {
+  "budget_exhausted": 0,
+  "candidates": 25,
+  "case": "toy-s1",
+  "edits": [
+   "debug_cart.py::::leftover_file",
+   "reproduce_bug.py::::leftover_file",
+   "requirements.txt::requests::unused_dependency",
+   "requirements.txt::tabulate::unused_dependency",
+   "shopcart/cart.py::compute_total::wrapper",
+   "shopcart/cart.py::os::unused_import",
+   "shopcart/commands.py::L33-33::debug_leftover",
+   "shopcart/commands.py::L38-40::commented_code",
+   "shopcart/commands.py::sys::unused_import",
+   "shopcart/discounts.py::_round_price::duplicate",
+   "shopcart/pricing_old.py::::leftover_file",
+   "shopcart/scratch_cedar1.py::::leftover_file",
+   "shopcart/storage.py::_unused_cedar1::dead_code",
+   "shopcart/utils.py::format_money_v2::dead_code"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 72,
+  "minutes": 5.0,
+  "plants": {
+   "missed": [
+    "duplicate",
+    "unused_import"
+   ],
+   "slop": 7,
+   "slop_removed": 5,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 47,
+  "requests_sent": 47,
+  "stopped": null,
+  "test_runs": 19,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "toy-s2": {
+  "budget_exhausted": 0,
+  "candidates": 26,
+  "case": "toy-s2",
+  "edits": [
+   "debug_cart.py::::leftover_file",
+   "reproduce_bug.py::::leftover_file",
+   "requirements.txt::requests::unused_dependency",
+   "requirements.txt::tabulate::unused_dependency",
+   "shopcart/cart.py::_unused_amber2::dead_code",
+   "shopcart/cart.py::compute_total::wrapper",
+   "shopcart/cart.py::os::unused_import",
+   "shopcart/commands.py::L33-33::debug_leftover",
+   "shopcart/commands.py::L38-40::commented_code",
+   "shopcart/commands.py::sys::unused_import",
+   "shopcart/discounts.py::_round_price::duplicate",
+   "shopcart/pricing_old.py::::leftover_file",
+   "shopcart/scratch_amber2.py::::leftover_file",
+   "shopcart/utils.py::format_money_v2::dead_code",
+   "shopcart/utils.py::textwrap::unused_import"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 73,
+  "minutes": 2.6,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 43,
+  "requests_sent": 43,
+  "stopped": null,
+  "test_runs": 18,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "wove-s1": {
+  "budget_exhausted": 4,
+  "candidates": 113,
+  "case": "wove-s1",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "wove/integrations/scratch_cedar1.py::::leftover_file",
+   "wove/integrations/taskiq.py::_unused_cedar1::dead_code",
+   "wove/task.py::L377-377::debug_leftover",
+   "wove/task.py::L382-384::commented_code",
+   "wove/vars.py::textwrap::unused_import"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 15,
+  "minutes": 9.0,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 139,
+  "requests_sent": 139,
+  "stopped": null,
+  "test_runs": 12,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ },
+ "wove-s2": {
+  "budget_exhausted": 4,
+  "candidates": 113,
+  "case": "wove-s2",
+  "edits": [
+   "pyproject.toml::tabulate::unused_dependency",
+   "wove/context.py::_unused_amber2::dead_code",
+   "wove/integrations/base.py::textwrap::unused_import",
+   "wove/scratch_amber2.py::::leftover_file",
+   "wove/weave.py::L85-85::debug_leftover",
+   "wove/weave.py::L90-92::commented_code"
+  ],
+  "held_out": {
+   "changed": [],
+   "passing": 1
+  },
+  "kind": "injected",
+  "lines_removed": 15,
+  "minutes": 15.3,
+  "plants": {
+   "missed": [
+    "duplicate"
+   ],
+   "slop": 7,
+   "slop_removed": 6,
+   "traps": 2,
+   "traps_removed": 0
+  },
+  "probes_not_run": 0,
+  "requests": 139,
+  "requests_sent": 139,
+  "stopped": null,
+  "test_runs": 12,
+  "undefined_names": [],
+  "undone_but_delivered": [],
+  "unread": [],
+  "verdict": "everything runs",
+  "wrong_confirmed": [],
+  "wrong_reading": []
+ }
+}
