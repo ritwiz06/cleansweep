@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -99,3 +100,27 @@ def test_look_up_asks_the_real_environment(tmp_path):
     assert known["no-such-package"] is None
     (tmp_path / "requirements.txt").write_text("pluggy\n")  # pytest is not this project's
     assert deps.look_up(ws, ["pluggy"])["pluggy"]["required_by"] == []
+
+
+def test_the_project_itself_is_no_user_of_what_it_lists(tmp_path):
+    from cleansweep.agents import package_facts
+
+    def install(name, requires, url=None):
+        folder = tmp_path / f"{name}-1.0.dist-info"
+        folder.mkdir()
+        lines = [f"Name: {name}", "Version: 1.0", *(f"Requires-Dist: {r}" for r in requires)]
+        (folder / "METADATA").write_text("\n".join(lines) + "\n")
+        if url:
+            (folder / "direct_url.json").write_text(json.dumps({"url": url, "dir_info": {}}))
+
+    install("shop_demo", ["table_demo"], "file:///app")
+    install("table_demo", [])
+    install("report_demo", ["table_demo"])
+    args = json.dumps([["table_demo"], ["shop_demo", "table_demo"]])
+    run = [sys.executable, package_facts.__file__]
+    env = {"PYTHONPATH": str(tmp_path)}
+    out = subprocess.run([*run, args], env=env, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out)["table_demo"]["required_by"] == []
+    args = json.dumps([["table_demo"], ["shop_demo", "report_demo", "table_demo"]])
+    out = subprocess.run([*run, args], env=env, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out)["table_demo"]["required_by"] == ["report_demo"]

@@ -41,6 +41,12 @@ def needs_of(dist: md.Distribution) -> list[tuple[str, bool]]:
     return found
 
 
+def from_a_folder(dist: md.Distribution) -> bool:
+    """Whether it was installed from a local folder: that is the project itself, and its own
+    list is what is being checked."""
+    return '"file:' in (dist.read_text("direct_url.json") or "")
+
+
 def importers(dists: list[md.Distribution], modules: list[str]) -> list[tuple[str, str]]:
     """(package, module) for each module that another package's code imports."""
     names = "|".join(map(re.escape, modules)).encode()
@@ -66,6 +72,7 @@ def main(candidates: list[str], declared: list[str]) -> dict[str, dict | None]:
         if key in dists and key not in project:
             project.add(key)
             queue += [need for need, extra in needs_of(dists[key]) if not extra]
+    project = {key for key in project if not from_a_folder(dists[key])}
     facts: dict[str, dict | None] = dict.fromkeys(candidates)
     for name in candidates:
         dist = dists.get(norm(name))
