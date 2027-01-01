@@ -46,6 +46,7 @@ CACHE = Path.home() / ".cache" / "cleansweep" / "bench"
 CASE_MINUTES = 75  # a run past its own 60-minute budget is stopped here
 GIT = ["git", "-c", "user.name=bench", "-c", "user.email=bench@example.com"]
 GIT += ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+GIT += ["-c", "gc.auto=0", "-c", "maintenance.auto=false"]  # a repack would race the clone
 
 
 def git(tree: Path, *args: str, stdin: str | None = None) -> str:
