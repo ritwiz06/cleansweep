@@ -17,6 +17,7 @@ from .tools import related_tests
 
 NAME = "tester"
 BAD = ("failed", "error")
+HEALTHY = 0.5  # below this share of passing tests, the suite can't vouch for an edit
 
 
 def _run(rt, paths: list[str] | None = None):
@@ -53,7 +54,8 @@ def baseline(rt) -> None:
     ids = set().union(*statuses) if statuses else set()
     stable = sorted(t for t in ids if all(s.get(t) == "passed" for s in statuses))
     failing = sorted(t for t in ids if all(s.get(t) in BAD for s in statuses))
-    flaky = sorted(set(ids) - set(stable) - set(failing))
+    skipped = {t for t in ids if all(s.get(t) == "skipped" for s in statuses)}
+    flaky = sorted(set(ids) - set(stable) - set(failing) - skipped)
     crashed = all(any(f.startswith("<pytest exit") for f in r.failed_ids) for r in results)
     durations = sorted(r.duration_s for r in results) or [0.0]
     reason = None
@@ -61,10 +63,19 @@ def baseline(rt) -> None:
         reason = "no test files"
     elif crashed:
         reason = f"the test command failed ({results[-1].failed_ids[0]})"
-    elif not ids:
-        reason = "no test gave a result"
+    elif not ids:  # pytest says why, e.g. "file or directory not found: tests/"
+        said = [
+            line.removeprefix("ERROR:").strip()
+            for line in getattr(rt.ws, "last_test_output", "").splitlines()
+            if line.startswith("ERROR:")
+        ]
+        reason = "no test gave a result" + (f": {said[0][:200]}" if said else "")
     elif not stable and rt.acfg.get("no_tests") == "probes":
         reason = "no test passes"  # every test fails or flakes: none can show a change
+    elif len(stable) < HEALTHY * (len(stable) + len(failing)) and (
+        rt.acfg.get("no_tests") == "probes"
+    ):
+        reason = f"only {len(stable)} of {len(stable) + len(failing)} tests pass"
     rt.baseline = {
         "ok": reason is None,  # no test gave a result: nothing can be verified
         "runs": runs,
@@ -72,6 +83,7 @@ def baseline(rt) -> None:
         "failed": len(failing),
         "errors": min((r.errors for r in results), default=0),
         "flaky": flaky,
+        "skipped": len(skipped),
         "failing": failing,
         "stable_pass": stable,
         "duration_s": round(durations[len(durations) // 2], 2),
