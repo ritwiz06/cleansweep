@@ -103,6 +103,25 @@ def test_adaptive_investigation_asks_only_about_uncertain_items(rt):
     assert any(e["payload"].get("rule") == "adaptive" for e in rt.log.events)
 
 
+def test_applicable_investigation_skips_what_no_answer_could_apply(rt):
+    rt.acfg["investigate"] = "applicable"
+    _llm_rt(rt, ScriptedLLM(default=final({"decision": "suggest", "reason": "x", "evidence": []})))
+    auditor.run(rt)
+    lanes = {k: (i.lane, i.action) for k, i in rt.items.items()}
+    investigator.run(rt)
+    for key, verdict in rt.verdicts.items():
+        if lanes[key][0] != "safe" or lanes[key][1] == "report_only":
+            assert verdict["stop"] in ("rules", "rule")
+    assert any(v["stop"] not in ("rules", "rule") for v in rt.verdicts.values())
+
+
+def test_thorough_mode_still_asks_about_rewrites_it_can_apply(rt):
+    auditor.run(rt)
+    item = next(iter(rt.items.values()))
+    item.category, item.lane, item.keep_target = "duplicate", "suggest", "shop/core.py::total"
+    assert not investigator.can_apply(item, "safe") and investigator.can_apply(item, "thorough")
+
+
 def test_investigate_none_decides_everything_by_rules(rt):
     rt.acfg["investigate"] = "none"
     _llm_rt(rt, ScriptedLLM(default=final({"decision": "safe", "reason": "x", "evidence": []})))
