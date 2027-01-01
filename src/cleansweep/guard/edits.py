@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import difflib
 import re
 import shutil
 import subprocess
@@ -23,6 +24,64 @@ def _load(path: Path) -> tuple[str, str]:
 
 def _save(path: Path, text: str, end: str) -> None:
     path.write_text(text, encoding="utf-8", newline=end)
+
+
+def _original(ws, rel: str) -> list[str]:
+    """The file's lines when the run started, which is what the items' line numbers mean."""
+    cmd = ["git", "show", f"{getattr(ws, 'base', 'HEAD')}:{rel}"]
+    shown = subprocess.run(cmd, cwd=ws.path, capture_output=True)
+    text = shown.stdout.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    if text and not text.endswith("\n"):
+        text += "\n"
+    return text.splitlines(keepends=True)
+
+
+def _moved(old: list[str], new: list[str]) -> dict[int, int]:
+    """Old line index -> new index, for the lines that are still there."""
+    if old == new:
+        return {i: i for i in range(len(old))}
+    blocks = difflib.SequenceMatcher(None, old, new, autojunk=False).get_matching_blocks()
+    return {b.a + n: b.b + n for b in blocks for n in range(b.size)}
+
+
+def _apply_moved(ws, item: CleanupItem) -> bool:
+    """Apply a one-file patch whose surroundings earlier edits changed. Every line it removes
+    must still be there (blank ones aside), otherwise nothing is written."""
+    path = Path(ws.path) / item.unit.path
+    if item.patch.count("\n+++ ") != 1 or not path.is_file():
+        return False
+    old = _original(ws, item.unit.path)
+    text, end = _load(path)
+    lines = text.splitlines(keepends=True)
+    if lines and not lines[-1].endswith("\n"):
+        lines[-1] += "\n"
+    now = _moved(old, lines)
+    drop: set[int] = set()
+    add: dict[int, list[str]] = {}
+    at = None
+    for line in item.patch.splitlines(keepends=True):
+        hunk = HUNK.match(line)
+        if hunk:
+            at = int(hunk.group(1)) - (hunk.group(2) != "0")
+        elif at is None:
+            continue
+        elif line.startswith("+"):
+            above = next((now[i] for i in range(at - 1, -1, -1) if i in now), -1)
+            add.setdefault(above + 1, []).append(line[1:])
+        elif line[0] in " -":
+            if at >= len(old) or old[at] != line[1:]:
+                return False  # not made for this file
+            if line[0] == "-" and at in now:
+                drop.add(now[at])
+            elif line[0] == "-" and line[1:].strip():
+                return False
+            at += 1
+    new = []
+    for i in range(len(lines) + 1):
+        new += add.get(i, [])
+        new += lines[i : i + 1] if i not in drop else []
+    _save(path, "".join(new), end)
+    return True
 
 
 def _delete_file(ws, item: CleanupItem) -> bool:
@@ -90,10 +149,14 @@ def _remove_import(ws, item: CleanupItem) -> bool:
     text, end = _load(path)
     tree = ast.parse(text)
     name = item.unit.name or ""
+    line = item.unit.start_line
+    if line:  # earlier edits may have moved it
+        now = _moved(_original(ws, item.unit.path), text.splitlines(keepends=True))
+        line = now.get(line - 1, line - 1) + 1
     for node in ast.walk(tree):
         if not isinstance(node, ast.Import | ast.ImportFrom):
             continue
-        if item.unit.start_line and not (node.lineno <= item.unit.start_line <= node.end_lineno):
+        if line and not (node.lineno <= line <= node.end_lineno):
             continue
         module = getattr(node, "module", None) or ""
         keep = [
@@ -180,7 +243,8 @@ def apply_edit(workspace, item: CleanupItem) -> bool:
     if action == "format":
         return _format(workspace, item)
     if action in ("replace_with", "apply_patch"):
-        return bool(item.patch) and workspace.apply_patch(item.patch)
+        patch = item.patch
+        return bool(patch) and (workspace.apply_patch(patch) or _apply_moved(workspace, item))
     if action == "edit_lines":
         return _edit_lines(workspace, item)
     return False
