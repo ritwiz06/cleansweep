@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -99,3 +100,21 @@ def test_totals_and_unknown_case():
     assert (got["cases"], got["median_requests"], got["out_of_budget"]) == (2, 20, 1)
     with pytest.raises(SystemExit):
         bench.cases(["no-such-case"])
+
+
+def test_a_tree_without_the_plants_of_its_key_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(bench, "DATA", tmp_path)
+    raw = tmp_path / "results/raw/inject/toy-s1"
+    (raw / "repo").mkdir(parents=True)
+    (raw / "repo/a.py").write_text("def planted():\n    pass\n")
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+        bench.git(raw / "repo", *args)
+    plant = {"path": "a.py", "marker": "def planted(", "count": 1, "kind": "slop", "category": "d"}
+    (raw / "key.json").write_text(json.dumps({"target": "toy", "plants": [plant]}))
+    case = {"repo": "toy", "seed": 1}
+    tree, key = bench.injected_case(case, tmp_path / "one")
+    assert (tree / "a.py").exists() and key["plants"] == [plant]
+    plant["marker"] = "def other("
+    (raw / "key.json").write_text(json.dumps({"target": "toy", "plants": [plant]}))
+    with pytest.raises(RuntimeError, match="does not hold the plants"):
+        bench.injected_case(case, tmp_path / "two")
