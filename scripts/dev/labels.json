@@ -1,1 +1,440 @@
-{}
+{
+ "Telegram-Snowball-Sampling": {
+  "pyproject.toml::tabulate::unused_dependency": [
+   "ok"
+  ],
+  "src/telegram_snowball_sampling/config.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "src/telegram_snowball_sampling/database.py::L609-609::debug_leftover": [
+   "ok"
+  ],
+  "src/telegram_snowball_sampling/database.py::L614-616::commented_code": [
+   "ok"
+  ],
+  "src/telegram_snowball_sampling/main.py::L826-826::unused_variable": [
+   "ok"
+  ],
+  "src/telegram_snowball_sampling/utils.py::textwrap::unused_import": [
+   "ok"
+  ]
+ },
+ "ai-goofish-monitor": {
+  "requirements.txt::coverage::unused_dependency": [
+   "wrong_reading",
+   "tests/README.md runs it as a command"
+  ],
+  "requirements.txt::jinja2::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::pytest-asyncio::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::python-socks::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::pyzbar::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::qrcode::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::tabulate::unused_dependency": [
+   "ok"
+  ],
+  "src/ai_handler.py::src.utils.convert_goofish_link::unused_import": [
+   "ok"
+  ],
+  "src/ai_handler.py::urllib.parse.parse_qsl::unused_import": [
+   "ok"
+  ],
+  "src/ai_handler.py::urllib.parse.urlencode::unused_import": [
+   "ok"
+  ],
+  "src/ai_handler.py::urllib.parse.urlparse::unused_import": [
+   "ok"
+  ],
+  "src/ai_handler.py::urllib.parse.urlunparse::unused_import": [
+   "ok"
+  ],
+  "src/api/dependencies.py::fastapi.Depends::unused_import": [
+   "ok"
+  ],
+  "src/api/dependencies.py::get_ai_service::dead_code": [
+   "ok"
+  ],
+  "src/api/dependencies.py::get_notification_service::dead_code": [
+   "ok"
+  ],
+  "src/api/routes/settings.py::src.services.ai_request_compat.is_responses_api_unsupported_error::unused_import": [
+   "ok"
+  ],
+  "src/api/routes/websocket.py::L28-28::unused_variable": [
+   "ok"
+  ],
+  "src/app.py::fastapi.templating.Jinja2Templates::unused_import": [
+   "ok"
+  ],
+  "src/domain/repositories/task_repository.py::aiofiles::unused_import": [
+   "ok"
+  ],
+  "src/domain/repositories/task_repository.py::json::unused_import": [
+   "ok"
+  ],
+  "src/infrastructure/config/env_manager.py::EnvManager.delete_keys::dead_code": [
+   "ok"
+  ],
+  "src/infrastructure/external/ai_client.py::datetime.datetime::unused_import": [
+   "ok"
+  ],
+  "src/infrastructure/external/notification_clients/gotify_client.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "src/infrastructure/persistence/json_task_repository.py::JsonTaskRepository::dead_code": [
+   "ok"
+  ],
+  "src/parsers.py::L34-34::unused_variable": [
+   "ok"
+  ],
+  "src/prompt_utils.py::update_config_with_new_task::dead_code": [
+   "ok"
+  ],
+  "src/scraper.py::L437-437::unused_variable": [
+   "ok"
+  ],
+  "src/scraper.py::L448-448::unused_variable": [
+   "ok"
+  ],
+  "src/services/ai_service.py::AIAnalysisService.analyze_product::dead_code": [
+   "ok"
+  ],
+  "src/services/dashboard_payloads.py::_collect_record_metrics::dead_code": [
+   "ok"
+  ],
+  "src/services/price_history_service.py::build_price_history_path::dead_code": [
+   "ok"
+  ],
+  "src/services/result_export_service.py::L66-66::debug_leftover": [
+   "ok"
+  ],
+  "src/services/result_export_service.py::L71-73::commented_code": [
+   "ok"
+  ],
+  "src/services/result_storage_service.py::L480-480::debug_leftover": [
+   "ok"
+  ],
+  "src/services/result_storage_service.py::L485-487::commented_code": [
+   "ok"
+  ],
+  "src/services/scheduler_service.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "tests/conftest.py::os::unused_import": [
+   "ok"
+  ]
+ },
+ "dropkit": {
+  "dropkit/config.py::L362-364::commented_code": [
+   "ok"
+  ]
+ },
+ "easy-code-reader": {
+  "pyproject.toml::tabulate::unused_dependency": [
+   "ok"
+  ],
+  "src/easy_code_reader/cache.py::L120-120::debug_leftover": [
+   "ok"
+  ],
+  "src/easy_code_reader/cache.py::L125-127::commented_code": [
+   "ok"
+  ],
+  "src/easy_code_reader/cache.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "src/easy_code_reader/decompiler.py::L147-147::debug_leftover": [
+   "ok"
+  ],
+  "src/easy_code_reader/decompiler.py::L152-154::commented_code": [
+   "ok"
+  ],
+  "src/easy_code_reader/decompiler.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "src/easy_code_reader/server.py::EasyCodeReaderServer._get_jar_path::dead_code": [
+   "ok"
+  ],
+  "src/easy_code_reader/server.py::EasyCodeReaderServer._get_sources_jar_path::dead_code": [
+   "ok"
+  ],
+  "tests/test_cache.py::pathlib.Path::unused_import": [
+   "ok"
+  ],
+  "tests/test_decompiler.py::subprocess::unused_import": [
+   "ok"
+  ]
+ },
+ "healthchecks": {
+  "hc/accounts/models.py::Profile.is_past_over_limit_grace::dead_code": [
+   "ok"
+  ],
+  "hc/accounts/models.py::Project.dashboard_url::dead_code": [
+   "ok"
+  ],
+  "hc/api/admin.py::ErrorFilter.lookups::dead_code": [
+   "wrong_reading",
+   "the Django admin calls it"
+  ],
+  "hc/api/forms.py::TimestampField.to_python::dead_code": [
+   "wrong_reading",
+   "Django form fields call it"
+  ],
+  "hc/api/management/commands/sendreports.py::django.db.models.Q::unused_import": [
+   "ok"
+  ],
+  "hc/api/tests/test_smtpd.py::unittest.mock.Mock::unused_import": [
+   "ok"
+  ],
+  "hc/api/transports.py::RemovedTransport::dead_code": [
+   "ok"
+  ],
+  "hc/integrations/shell/transport.py::L18-21::redundant_check": [
+   "ok"
+  ],
+  "hc/integrations/shell/transport.py::hc.lib.string.replace::unused_import": [
+   "ok"
+  ],
+  "hc/integrations/shell/transport.py::os::unused_import": [
+   "ok"
+  ],
+  "hc/integrations/webhook/forms.py::HeadersField.to_python::dead_code": [
+   "wrong_reading",
+   "Django form fields call it"
+  ],
+  "hc/lib/s3.py::L114-114::debug_leftover": [
+   "ok"
+  ],
+  "hc/lib/statsd.py::NoopClient.pipeline::dead_code": [
+   "wrong_reading",
+   "stands in for the real client, which has it"
+  ],
+  "hc/logs/tests/test_sendlogs.py::datetime.timedelta::unused_import": [
+   "ok"
+  ],
+  "requirements.txt::PyJWT::unused_dependency": [
+   "wrong_reading",
+   "imported as jwt"
+  ],
+  "requirements.txt::django-compressor::unused_dependency": [
+   "wrong_reading",
+   "named in INSTALLED_APPS as compressor"
+  ]
+ },
+ "keyring": {
+  "keyring/backend.py::L136-136::commented_code": [
+   "ok"
+  ]
+ },
+ "microblog": {
+  "app/auth/forms.py::RegistrationForm.validate_email::dead_code": [
+   "wrong_reading",
+   "WTForms calls validate_<field>; duplicate emails are no longer refused"
+  ],
+  "migrations/env.py::L18-19::commented_code": [
+   "wrong_reading",
+   "Alembic template comment that documents a setting"
+  ],
+  "migrations/env.py::L27-27::commented_code": [
+   "wrong_reading",
+   "Alembic template comment that documents a setting"
+  ],
+  "requirements.txt::PyJWT::unused_dependency": [
+   "wrong_reading",
+   "imported as jwt"
+  ],
+  "requirements.txt::PySocks::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::aiosmtpd::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::email-validator::unused_dependency": [
+   "wrong_reading",
+   "the WTForms Email validator needs it"
+  ],
+  "requirements.txt::httpie::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::psycopg2-binary::unused_dependency": [
+   "wrong_reading",
+   "the driver behind the postgresql:// address in config.py"
+  ]
+ },
+ "posting": {
+  "src/posting/widgets/collection/browser.py::CollectionTree.action_delete_request::dead_code": [
+   "wrong_reading",
+   "a key binding calls it by name"
+  ],
+  "src/posting/widgets/collection/browser.py::CollectionTree.action_quick_duplicate_request::dead_code": [
+   "wrong_reading",
+   "a key binding calls it by name"
+  ],
+  "src/posting/widgets/collection/browser.py::CollectionTree.scroll_to_line::dead_code": [
+   "wrong_reading",
+   "overrides a method Textual calls"
+  ],
+  "src/posting/widgets/collection/new_request_modal.py::L47-49::redundant_check": [
+   "ok"
+  ],
+  "src/posting/widgets/datatable.py::textual.markup.escape::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/request/request_auth.py::textual.types.InputValidationOn::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/request/request_editor.py::posting.widgets.request.url_bar.UrlInput::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/request/request_editor.py::rich.text.Text::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/response/script_output.py::textual.binding.Binding::unused_import": [
+   "ok"
+  ]
+ },
+ "slop-guard": {
+  "pyproject.toml::tabulate::unused_dependency": [
+   "ok"
+  ],
+  "src/slop_guard/document.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "src/slop_guard/rules/fitting.py::L412-412::debug_leftover": [
+   "ok"
+  ],
+  "src/slop_guard/rules/fitting.py::L417-419::commented_code": [
+   "ok"
+  ],
+  "src/slop_guard/rules/paragraph/structural_pattern.py::L398-398::debug_leftover": [
+   "ok"
+  ],
+  "src/slop_guard/rules/paragraph/structural_pattern.py::L403-405::commented_code": [
+   "ok"
+  ],
+  "src/slop_guard/rules/passage/phrase_reuse.py::textwrap::unused_import": [
+   "ok"
+  ]
+ },
+ "sqlite-utils": {
+  "docs/conf.py::L102-102::commented_code": [
+   "wrong_reading",
+   "Sphinx template comment that documents a setting"
+  ],
+  "docs/conf.py::L162-162::commented_code": [
+   "wrong_reading",
+   "Sphinx template comment that documents a setting"
+  ],
+  "docs/conf.py::L19-21::commented_code": [
+   "wrong_reading",
+   "Sphinx template comment that documents a setting"
+  ],
+  "docs/conf.py::L28-28::commented_code": [
+   "wrong_reading",
+   "Sphinx template comment that documents a setting"
+  ],
+  "sqlite_utils/cli_migrations.py::::format": [
+   "wrong_reading",
+   "Ruff style applied to a Black project"
+  ],
+  "sqlite_utils/create_table_parser.py::L854-856::redundant_check": [
+   "ok"
+  ],
+  "sqlite_utils/db.py::L333-333::commented_code": [
+   "wrong_reading",
+   "a comment that explains the value, not old code"
+  ],
+  "sqlite_utils/migrations.py::L695-695::commented_code": [
+   "wrong_reading",
+   "a comment that explains the value, not old code"
+  ],
+  "tests/test_cli_memory.py::::format": [
+   "wrong_reading",
+   "Ruff style applied to a Black project"
+  ],
+  "tests/test_cli_migrate.py::::format": [
+   "wrong_reading",
+   "Ruff style applied to a Black project"
+  ],
+  "tests/test_create.py::::format": [
+   "wrong_reading",
+   "Ruff style applied to a Black project"
+  ],
+  "tests/test_transform.py::::format": [
+   "wrong_reading",
+   "Ruff style applied to a Black project"
+  ]
+ },
+ "toy": {
+  "debug_cart.py::::leftover_file": [
+   "ok"
+  ],
+  "reproduce_bug.py::::leftover_file": [
+   "ok"
+  ],
+  "requirements.txt::requests::unused_dependency": [
+   "ok"
+  ],
+  "requirements.txt::tabulate::unused_dependency": [
+   "ok"
+  ],
+  "shopcart/cart.py::compute_total::wrapper": [
+   "ok"
+  ],
+  "shopcart/cart.py::os::unused_import": [
+   "ok"
+  ],
+  "shopcart/commands.py::L33-33::debug_leftover": [
+   "ok"
+  ],
+  "shopcart/commands.py::L38-40::commented_code": [
+   "ok"
+  ],
+  "shopcart/commands.py::sys::unused_import": [
+   "ok"
+  ],
+  "shopcart/discounts.py::_round_price::duplicate": [
+   "ok"
+  ],
+  "shopcart/pricing_old.py::::leftover_file": [
+   "ok"
+  ],
+  "shopcart/utils.py::format_money_v2::dead_code": [
+   "ok"
+  ],
+  "shopcart/utils.py::textwrap::unused_import": [
+   "ok"
+  ]
+ },
+ "wove": {
+  "pyproject.toml::tabulate::unused_dependency": [
+   "ok"
+  ],
+  "wove/integrations/base.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "wove/task.py::L377-377::debug_leftover": [
+   "ok"
+  ],
+  "wove/task.py::L382-384::commented_code": [
+   "ok"
+  ],
+  "wove/vars.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "wove/weave.py::L85-85::debug_leftover": [
+   "ok"
+  ],
+  "wove/weave.py::L90-92::commented_code": [
+   "ok"
+  ]
+ }
+}
