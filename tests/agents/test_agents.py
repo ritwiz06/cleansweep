@@ -593,3 +593,26 @@ def test_a_project_that_formats_with_black_gets_formatting_as_a_suggestion():
     verdict = _fixed(item, {"formatter": "black (ci.yml)"})
     assert verdict["decision"] == "suggest" and "Black" in verdict["reason"]
     assert _fixed(item, {"formatter": "black (ci.yml)"}, "always")["decision"] == "safe"
+
+
+def test_test_data_and_files_something_names_stay_suggestions(tmp_path):
+    from cleansweep.core.models import CleanupItem, CodeUnit
+
+    def item(path, category="unused_import"):
+        return CleanupItem(path, CodeUnit(path, "file"), category, "x", "safe", "why")
+
+    paths = [
+        "tests/fixtures/shop/cart.py",
+        "tests/test_cart.py",
+        "data/load.py",
+        "tests/a/data/x.py",
+    ]
+    items = [item(p) for p in paths]
+    auditor.hold_test_data(items)
+    assert [i.lane for i in items] == ["suggest", "safe", "safe", "suggest"]
+    for name in ("load_v2.py", "scratch_a.py"):
+        (tmp_path / name).write_text("import load_v2_extra\n")
+    (tmp_path / "GUIDE.md").write_text("Run `python load_v2.py` once a year.\n")
+    files = [item("load_v2.py", "leftover_file"), item("scratch_a.py", "leftover_file")]
+    auditor.hold_mentioned_files(tmp_path, files)
+    assert [i.lane for i in files] == ["suggest", "safe"] and "GUIDE.md" in files[0].reason
