@@ -74,3 +74,21 @@ def test_format_uses_the_project_ruff_config(tmp_path):
     (tmp_path / "ruff.toml").unlink()
     assert apply_edit(SimpleNamespace(path=str(tmp_path)), item("mod.py", "file", "format"))
     assert read(SimpleNamespace(path=str(tmp_path)), "mod.py") != long_call
+
+
+def test_a_windows_file_keeps_its_line_ends(toy_ws):
+    path = Path(toy_ws.path) / "shopcart/cart.py"
+    before = path.read_bytes().replace(b"\n", b"\r\n")
+    path.write_bytes(before)
+    assert apply_edit(toy_ws, item("shopcart/cart.py", "import", "remove_import", "os", 1))
+    after = path.read_bytes()
+    assert after.count(b"\n") == after.count(b"\r\n")
+    assert len(before.splitlines()) - len(after.splitlines()) == 1
+
+
+def test_line_edits_fit_a_windows_file(toy_ws):
+    path = Path(toy_ws.path) / "win.py"
+    path.write_bytes(b"x = 1\r\n# y = 2\r\nz = 3\r\n")
+    patch = "@@ -2 +1,0 @@\n-# y = 2\n"
+    assert apply_edit(toy_ws, item("win.py", "comment", "edit_lines", patch=patch))
+    assert path.read_bytes() == b"x = 1\r\nz = 3\r\n"

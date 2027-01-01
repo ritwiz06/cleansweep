@@ -11,6 +11,20 @@ from pathlib import Path
 from cleansweep.core.models import CleanupItem
 
 
+def _load(path: Path) -> tuple[str, str]:
+    """(text with \\n line ends, the file's own line end). A file that mixes line ends is
+    returned as it is."""
+    with path.open(encoding="utf-8", newline="") as f:
+        text = f.read()
+    if text.count("\r\n") == text.count("\n") > 0:
+        return text.replace("\r\n", "\n"), "\r\n"
+    return text, ""
+
+
+def _save(path: Path, text: str, end: str) -> None:
+    path.write_text(text, encoding="utf-8", newline=end)
+
+
 def _delete_file(ws, item: CleanupItem) -> bool:
     src = Path(ws.path) / item.unit.path
     if not src.exists():
@@ -48,7 +62,7 @@ def _delete_unit(ws, item: CleanupItem) -> bool:
     path = Path(ws.path) / item.unit.path
     if not path.exists() or not item.unit.name:
         return False
-    text = path.read_text(encoding="utf-8")
+    text, end = _load(path)
     tree = ast.parse(text)
     node = _find_def(tree, item.unit.name, item.unit.start_line)
     if node is None:
@@ -65,7 +79,7 @@ def _delete_unit(ws, item: CleanupItem) -> bool:
         if cls is not None and len(cls.body) == 1:
             indent = " " * node.col_offset
             new = lines[:start] + [f"{indent}pass\n"] + lines[node.end_lineno :]
-    path.write_text("".join(new), encoding="utf-8")
+    _save(path, "".join(new), end)
     return True
 
 
@@ -73,7 +87,7 @@ def _remove_import(ws, item: CleanupItem) -> bool:
     path = Path(ws.path) / item.unit.path
     if not path.exists():
         return False
-    text = path.read_text(encoding="utf-8")
+    text, end = _load(path)
     tree = ast.parse(text)
     name = item.unit.name or ""
     for node in ast.walk(tree):
@@ -97,7 +111,7 @@ def _remove_import(ws, item: CleanupItem) -> bool:
         else:
             replacement = [f"{indent}pass\n"] if node.col_offset else []
         lines[node.lineno - 1 : node.end_lineno] = replacement
-        path.write_text("".join(lines), encoding="utf-8")
+        _save(path, "".join(lines), end)
         return True
     return False
 
@@ -111,10 +125,11 @@ def _remove_dependency(ws, item: CleanupItem) -> bool:
     target = _norm(item.unit.name or "")
     if not path.exists() or not target:
         return False
+    text, end = _load(path)
     if path.name == "pyproject.toml":
         import tomlkit
 
-        doc = tomlkit.parse(path.read_text())
+        doc = tomlkit.parse(text)
         deps = doc.get("project", {}).get("dependencies")
         if deps is None:
             return False
@@ -127,15 +142,15 @@ def _remove_dependency(ws, item: CleanupItem) -> bool:
             return False
         for i in reversed(drop):  # in place, so a multi-line list keeps its layout
             del deps[i]
-        path.write_text(tomlkit.dumps(doc))
+        _save(path, tomlkit.dumps(doc), end)
         return True
-    lines = path.read_text().splitlines(keepends=True)
+    lines = text.splitlines(keepends=True)
     keep = [
         ln for ln in lines if _norm(re.split(r"[<>=!~;\[ #]", ln.strip(), maxsplit=1)[0]) != target
     ]
     if len(keep) == len(lines):
         return False
-    path.write_text("".join(keep))
+    _save(path, "".join(keep), end)
     return True
 
 
@@ -202,7 +217,8 @@ def _edit_lines(ws, item: CleanupItem) -> bool:
     path = Path(ws.path) / item.unit.path
     if not item.patch or not path.is_file():
         return False
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    text, end = _load(path)
+    lines = text.splitlines(keepends=True)
     if lines and not lines[-1].endswith("\n"):
         lines[-1] += "\n"
     for start, old, new in sorted(parse_hunks(item.patch), key=lambda h: -h[0]):
@@ -210,7 +226,7 @@ def _edit_lines(ws, item: CleanupItem) -> bool:
         if pos is None:
             return False
         lines[pos : pos + len(old)] = new
-    path.write_text("".join(lines), encoding="utf-8")
+    _save(path, "".join(lines), end)
     return True
 
 

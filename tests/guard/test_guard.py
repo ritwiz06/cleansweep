@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from cleansweep.core.models import CleanupItem, CodeUnit
 from cleansweep.guard import Guard, verify
+from cleansweep.guard.guard import static_checks
 
 
 def dead(name, path="shopcart/utils.py"):
@@ -100,3 +103,12 @@ def test_dependency_removal_needs_the_tests_to_pass_without_the_package(toy_ws, 
     assert guard.check_batch([dep()])
     assert guard.results()[0].notes == "verified: still installed (required by pip)"
     assert toy_ws.test_runs == runs + 1  # only the usual run
+
+
+def test_an_edit_that_leaves_a_name_undefined_fails_the_static_checks(toy_ws):
+    path = Path(toy_ws.path) / "late.py"
+    path.write_text("import os\n\n\ndef f():\n    return os.sep, other  # noqa\n")
+    start = toy_ws.checkpoint("before")
+    path.write_text("def f():\n    return os.sep, other  # noqa\n")
+    ok, why = static_checks(toy_ws, start)
+    assert not ok and "Undefined name `os`" in why and "other" not in why

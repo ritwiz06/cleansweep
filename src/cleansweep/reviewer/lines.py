@@ -359,6 +359,8 @@ def _parses_as_code(block: list[str]) -> bool:
             tree = ast.parse(source)
         except SyntaxError:
             continue
+        if all(isinstance(n, ast.Expr) and isinstance(n.value, ast.Tuple) for n in tree.body):
+            return False  # "(table, column)" describes a value
         # a lone name or constant is a word, not code
         return any(isinstance(n, CODE_NODES) for n in ast.walk(tree))
     return False
@@ -396,6 +398,12 @@ def metadata_lines(lines: list[str]) -> set[int]:
     return out
 
 
+def _sphinx_conf(path: str) -> bool:
+    """Sphinx's conf.py: its commented lines list the settings a project can turn on."""
+    parts = path.split("/")
+    return parts[-1] == "conf.py" and any(p in ("doc", "docs") for p in parts)
+
+
 def detect_commented_code(repo_dir: str, paths: list[str] | None = None) -> list[CleanupItem]:
     """Runs of comment lines that parse as Python statements (prose around them stays)."""
     items = []
@@ -423,12 +431,14 @@ def detect_commented_code(repo_dir: str, paths: list[str] | None = None) -> list
             for a, b in code_runs([c[2] for c in block]):
                 start, end = block[a][0], block[b - 1][0]
                 new = lines[: start - 1] + lines[end:]
-                why = f"{end - start + 1} lines of commented-out code."
+                why, lane = f"{end - start + 1} lines of commented-out code.", "safe"
+                if a and block[a - 1][2].rstrip().endswith(":") or _sphinx_conf(path):
+                    why, lane = f"{why} It may be an example or a setting to turn on.", "suggest"
                 patch = _unified(path, lines, new)
                 evidence = [f"comment lines {start}-{end} parse as Python"]
                 items.append(
                     _item(
-                        path, start, end, "commented_code", "safe", why, patch, evidence, "tokenize"
+                        path, start, end, "commented_code", lane, why, patch, evidence, "tokenize"
                     )
                 )
     return items

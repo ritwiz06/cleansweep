@@ -216,3 +216,14 @@ def test_inline_script_metadata_is_not_commented_code(tmp_path):
     )
     items = detect_commented_code(repo)
     assert [(i.unit.start_line, i.unit.end_line) for i in items] == [(7, 8)]
+
+
+def test_examples_settings_and_value_notes_are_not_removed_as_code(tmp_path):
+    files = {
+        "pkg/m.py": "# For example:\n# run(1)\nx = 1\n# (table, column(s), other)\ny = 2\n",
+        "docs/conf.py": "# html_logo = 'a.png'\nz = 1\n",
+    }
+    lanes = {i.unit.path: i.lane for i in detect_commented_code(_repo(tmp_path, files))}
+    assert lanes == {"pkg/m.py": "suggest", "docs/conf.py": "suggest"}
+    found = [i.unit.start_line for i in detect_commented_code(_repo(tmp_path, files), ["pkg/m.py"])]
+    assert found == [2]

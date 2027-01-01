@@ -449,7 +449,7 @@ def test_formatting_is_safe_only_where_a_formatter_is_enforced():
 
     cases = [
         ({"formatter": None}, "enforced", "suggest"),
-        ({"formatter": "black (.pre-commit-config.yaml)"}, "enforced", "safe"),
+        ({"formatter": "ruff format (.pre-commit-config.yaml)"}, "enforced", "safe"),
         ({"formatter": None}, "always", "safe"),
     ]
     for brief, policy, lane in cases:
@@ -582,3 +582,14 @@ def test_thorough_rewrite_comes_from_exact_edits_in_one_file(rt):
     missing = [{"old": "def nowhere():", "new": ""}]
     bad = ScriptedLLM([("Remove the duplicate `fmt`", json.dumps({"edits": missing}))])
     assert engineer.llm_rewrite(_llm_rt(rt, bad), item, rt.budget("engineer")) == ""
+
+
+def test_a_project_that_formats_with_black_gets_formatting_as_a_suggestion():
+    from cleansweep.agents.investigator import _fixed
+    from cleansweep.core.models import CleanupItem, CodeUnit
+
+    item = CleanupItem("f", CodeUnit("a.py", "file"), "format", "format", "safe", "r")
+    assert _fixed(item, {"formatter": "ruff format (ci.yml)"})["decision"] == "safe"
+    verdict = _fixed(item, {"formatter": "black (ci.yml)"})
+    assert verdict["decision"] == "suggest" and "Black" in verdict["reason"]
+    assert _fixed(item, {"formatter": "black (ci.yml)"}, "always")["decision"] == "safe"

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -43,13 +44,43 @@ def _ast_dump(path: Path) -> str | None:
         return None
 
 
+def _undefined(source: str, path: str) -> set[str]:
+    """Names a file uses but never defines or imports (ruff F821)."""
+    command = ["ruff", "check", "--isolated", "--no-cache", "--ignore-noqa", "--select", "F821"]
+    command += ["--output-format", "json", "--stdin-filename", path, "-"]
+    proc = subprocess.run(
+        [sys.executable, "-m", *command], input=source, capture_output=True, text=True
+    )
+    try:
+        return {row["message"] for row in json.loads(proc.stdout) if row["code"] == "F821"}
+    except (json.JSONDecodeError, KeyError):
+        return set()
+
+
+def new_undefined_names(ws, since: str, files: list[str]) -> list[str]:
+    """Names the edits left undefined: tests that never reach the line would not notice."""
+    out = []
+    for f in files:
+        show = ["git", "show", f"{since}:{f}"]
+        old = subprocess.run(show, cwd=ws.path, capture_output=True, text=True)
+        new = _read(Path(ws.path) / f)
+        if old.returncode or new is None:
+            continue
+        gone = _undefined(new, f)
+        out += [f"{f}: {m}" for m in sorted(gone - _undefined(old.stdout, f))] if gone else []
+    return out
+
+
 def static_checks(ws, since: str) -> tuple[bool, str]:
-    """Compile the changed files and import the top-level packages."""
+    """Compile the changed files, look for names the edits left undefined, and import the
+    top-level packages."""
     files = changed_py_files(ws, since)
     if files:
         code, out = ws.run([sys.executable, "-m", "py_compile", *files])
         if code != 0:
             return False, f"compile failed:\n{out}"
+        if undefined := new_undefined_names(ws, since, files):
+            return False, "the edit leaves names undefined:\n" + "\n".join(undefined)
     for pkg in _top_packages(ws.path):
         code, out = ws.run([sys.executable, "-c", f"import {pkg}"])
         if code != 0:
