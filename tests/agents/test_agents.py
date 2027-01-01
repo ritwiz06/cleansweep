@@ -320,6 +320,15 @@ def test_fixer_splits_repairs_and_rolls_back(rt):
     assert rt.lessons.lessons and rt.board.messages[-2].type == "lesson"
 
 
+def test_fixer_requests_go_out_without_reasoning():
+    from types import SimpleNamespace
+
+    sent = []
+    llm = SimpleNamespace(chat=lambda messages, temp, seed, extra: sent.append(extra))
+    fixer.WithSystem(llm, "system").chat([])
+    assert sent == [{"chat_template_kwargs": {"enable_thinking": False}}]
+
+
 def test_fixer_repair_turn_uses_its_prompt(rt):
     _ready(rt)
     planner.run(rt)
