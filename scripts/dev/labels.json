@@ -436,6 +436,12 @@
   "src/posting/widgets/request/request_editor.py::rich.text.Text::unused_import": [
    "ok"
   ],
+  "src/posting/widgets/request/request_editor.py::textual.css.query.NoMatches::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/request/request_editor.py::textual.log::unused_import": [
+   "ok"
+  ],
   "src/posting/widgets/response/script_output.py::textual.binding.Binding::unused_import": [
    "ok"
   ]
