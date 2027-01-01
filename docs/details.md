@@ -580,8 +580,8 @@ code-level edits comes from the rest:
 - **Probes check only what the model thinks to call.** A target that needs files, the network
   or the clock gets no probe cases; direct-mode probes can't set up a framework (runner mode,
   the default in containers, can).
-- **Dependency removals are verified only where packages can be uninstalled** (AIDev
-  containers). Local and SWE-bench workspaces mark them "checked statically only".
+- **Dependency removals are verified only where a package can be taken away** (containers, and
+  the venv a local run installs into). Other runs mark them "checked statically only".
 - **Format edits follow ruff's settings** (`ruff.toml`, `[tool.ruff]`, or ruff's defaults),
   not black's or another formatter's.
 - **Rewrites only handle uses in the same file**; other duplicates go to the suggest lane.

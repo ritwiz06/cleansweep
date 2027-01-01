@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -11,6 +12,8 @@ from pathlib import Path
 
 from cleansweep.core.models import RunResult
 from cleansweep.llm.env import without_keys
+
+from .hide_packages import FILTER
 
 GIT_ID = [
     "-c",
@@ -34,6 +37,7 @@ GIT_ID = [
     "-c",
     "filter.lfs.process=",
 ]
+VENV = ".cs_venv"  # the run's own environment, next to the workspace
 OWNER_FILE = "cleansweep_owner"  # in a workspace's .git: the pid of the process that opened it
 # Runs a unittest suite with the project's interpreter and writes a JUnit file like pytest's:
 # argv = junit path, start folder, top folder, pattern, then module names to run instead.
@@ -327,12 +331,24 @@ class Workspace:
     def hide_packages(self, names: list[str]) -> dict[str, str] | None:
         """Make installed packages unavailable for the next test run, as an environment built
         from the edited requirements would be: {name: "hidden" | "required by ..." |
-        "not installed"}. None when this workspace can't (local runs, SWE-bench conda
-        environments); dependency removals there are checked statically only."""
-        return None
+        "not installed"}. None when the tests do not run in the run's own venv (no install, or a
+        SWE-bench conda environment); dependency removals there are checked statically only."""
+        if not self._own_venv():
+            return None
+        script = Path(__file__).with_name("hide_packages.py").read_text(encoding="utf-8")
+        code, out = self.run([self.python, "-c", script, json.dumps(names)], timeout=120)
+        if code != 0:
+            raise RuntimeError(f"could not hide {names}: {out[-300:]}")
+        return json.loads(out.strip().splitlines()[-1])
 
     def restore_packages(self) -> None:
         """Undo hide_packages."""
+        for name in FILTER if self._own_venv() else ():
+            for path in Path(self.python).parent.parent.glob(f"lib/python*/site-packages/{name}"):
+                path.unlink()
+
+    def _own_venv(self) -> bool:
+        return Path(self.python).parent.parent.name == VENV
 
     def fork(self) -> Workspace:
         """Copy this workspace into an independent one at the same state."""

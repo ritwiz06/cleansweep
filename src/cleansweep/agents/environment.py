@@ -22,7 +22,8 @@ import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
-VENV = ".cs_venv"
+from cleansweep.sandbox.workspace import VENV
+
 INSTALL_TIMEOUT = 900
 WANTED = ("test", "tests", "testing", "dev", "develop")
 NOTHING = "none needed (no packaging or requirements files)"
