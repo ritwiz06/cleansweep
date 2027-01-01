@@ -46,6 +46,8 @@ cleansweep/
 │                                         tests, feature.patch, prepare_demo.sh, run_demo.md,
 │                                         replay/ (recorded runs for offline Replay)
 ├── scripts/
+│   ├── dev/                              bench.py and its fixed project set (post-course
+│   │                                     improvement work), holdout.md (rules) and holdout.py
 │   ├── data/                             data_*.py: downloads, tier splits, AIDev selection, scope,
 │   │                                     mining, data summaries
 │   ├── experiments/v1/                   v1 runners and table builders (exp_*.py), archive_paths.py,

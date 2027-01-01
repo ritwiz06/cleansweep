@@ -15,6 +15,8 @@ A public repository; no result changes.
   cleanup inside it found less.
 - A shorter README, with the earlier one in `docs/details.md`; the course team's working documents
   are no longer in the tree.
+- `scripts/dev/bench.py`: a fixed set of projects to measure every later change on, with a baseline
+  and holdout rules. Post-course work; the course's results stay as they are.
 
 ## v3.0.3 (2026-11-14)
 
