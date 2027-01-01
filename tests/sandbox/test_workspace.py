@@ -1,4 +1,5 @@
 import subprocess
+import sys
 
 from cleansweep.sandbox.workspace import GIT_ID, Workspace
 
@@ -66,3 +67,12 @@ def test_a_project_lfs_filter_never_runs_in_a_scratch_workspace(tmp_path, monkey
         assert {"data.bin", "mod.py"} <= set(tracked)
     finally:
         ws.close()
+
+
+def test_a_projects_commands_do_not_see_the_llm_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLEANSWEEP_LLM_API_KEY", "k1")
+    monkeypatch.setenv("VOYAGER_API_KEY", "k2")
+    ws = _workspace(tmp_path / "p", {"a.py": "x = 1\n"})
+    code = "import os; print([n for n in os.environ if n.endswith('_API_KEY')])"
+    out = ws.run([sys.executable, "-c", code])
+    assert "CLEANSWEEP_LLM_API_KEY" not in str(out) and "VOYAGER_API_KEY" not in str(out)

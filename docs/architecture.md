@@ -169,9 +169,10 @@ A sweep's `cfg` is the merged dictionary; a caller can override any section.
 
 | Environment variable | Meaning |
 |---|---|
-| `VOYAGER_API_KEY`, `VOYAGER_BASE_URL` | the OpenAI-compatible endpoint |
-| `VOYAGER_MODEL` | judge, repair, probes and the one-shot baseline |
-| `VOYAGER_MODEL_ALT` | a second model for the AIDev hidden tests, kept independent of the Guard |
+| `CLEANSWEEP_LLM_API_KEY`, `CLEANSWEEP_LLM_BASE_URL` | the OpenAI-compatible endpoint |
+| `CLEANSWEEP_LLM_MODEL` | judge, repair, probes and the one-shot baseline |
+| `CLEANSWEEP_LLM_MODEL_ALT` | a second model for the AIDev hidden tests, kept independent of the Guard |
+| `VOYAGER_*` | the same four settings under the names the recorded experiments used; read when no `CLEANSWEEP_LLM_*` key or URL is set |
 | `CLEANSWEEP_JUDGE_MODE` | overrides `reviewer.judge_mode` |
 | `CLEANSWEEP_OVERENGINEERING` | `0` turns the over-engineering review off |
 | `CLEANSWEEP_STUBS` | packages to replace with their stubs |

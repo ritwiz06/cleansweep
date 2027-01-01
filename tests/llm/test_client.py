@@ -178,3 +178,13 @@ def test_max_calls_stops_new_requests_but_not_cache_hits(tmp_path):
     with pytest.raises(LLMError, match="budget exhausted"):
         client.chat([{"role": "user", "content": "3"}])
     assert client.usage()["llm_calls"] == 2 and len(fake.kwargs) == 2
+
+
+def test_an_endpoint_that_refuses_the_reasoning_option_gets_the_request_without_it():
+    refusal = Err(400, "Unrecognized request argument supplied: chat_template_kwargs")
+    llm, fake = client([refusal, "a", "b"])
+    off = {"chat_template_kwargs": {"enable_thinking": False}, "top_k": 1}
+    msgs = [{"role": "user", "content": "x"}]
+    assert llm.chat(msgs, extra_body=off) == "a"
+    assert llm.chat(msgs, extra_body=off) == "b"
+    assert [k["extra_body"] for k in fake.kwargs] == [off, {"top_k": 1}, {"top_k": 1}]

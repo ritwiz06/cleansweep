@@ -1,6 +1,7 @@
 # the build context is the repository: leave out secrets, local-only files, data and caches
 .*
 *.md
+!README.md
 **/.env
 **/.env.*
 data

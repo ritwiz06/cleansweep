@@ -6,7 +6,10 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+CHECKOUT = Path(__file__).resolve().parents[3]
+# a wheel has no checkout around it: it carries the files it reads in cleansweep/_bundled
+INSTALLED = not (CHECKOUT / "configs" / "base.yaml").is_file()
+REPO_ROOT = Path(__file__).resolve().parents[1] / "_bundled" if INSTALLED else CHECKOUT
 CONFIG_FILES = {
     "core": "base.yaml",
     "data": "data.yaml",

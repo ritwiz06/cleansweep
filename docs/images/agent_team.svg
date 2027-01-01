@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="The Manager coordinates a research squad of four agents, which decides what to remove, and a development squad of five agents, which applies one change at a time, checks it and rolls it back if anything differs.">
+<style>.t{font-size:18px;font-weight:600;fill:#1c1c1c}.s{font-size:14px;fill:#555}.h{font-size:15px;font-weight:600;fill:#444}.b{fill:#fff;stroke-width:1.5}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#666"/></marker></defs>
+<rect width="960" height="400" rx="10" fill="#fafaf8"/>
+<rect class="b" x="340" y="16" width="280" height="62" rx="8" stroke="#6b4fbb"/>
+<text class="t" x="480" y="42" text-anchor="middle">Manager</text><text class="s" x="480" y="64" text-anchor="middle">runs the steps, can step back or stop</text>
+<path d="M340 60L230 104" stroke="#666" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M620 60L730 104" stroke="#666" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="20" y="108" width="440" height="276" rx="8" fill="#eef3fa"/><rect x="500" y="108" width="440" height="276" rx="8" fill="#edf5ef"/>
+<text class="h" x="36" y="132">Research squad: what can go?</text><text class="h" x="516" y="132">Development squad: remove it, prove it</text>
+<g stroke="#2563b0"><rect class="b" x="36" y="146" width="408" height="50" rx="6"/><rect class="b" x="36" y="204" width="408" height="50" rx="6"/><rect class="b" x="36" y="262" width="408" height="50" rx="6"/><rect class="b" x="36" y="320" width="408" height="50" rx="6"/></g>
+<text class="t" x="50" y="177">Explorer</text><text class="s" x="165" y="177">reads the project, finds its tests</text>
+<text class="t" x="50" y="235">Auditor</text><text class="s" x="165" y="235">lists leftover code with static tools</text>
+<text class="t" x="50" y="293">Investigator</text><text class="s" x="172" y="293">asks who uses each candidate</text>
+<text class="t" x="50" y="351">Planner</text><text class="s" x="165" y="351">groups safe edits into small packages</text>
+<g stroke="#2f7d4f"><rect class="b" x="516" y="144" width="408" height="42" rx="6"/><rect class="b" x="516" y="191" width="408" height="42" rx="6"/><rect class="b" x="516" y="238" width="408" height="42" rx="6"/><rect class="b" x="516" y="285" width="408" height="42" rx="6"/><rect class="b" x="516" y="332" width="408" height="42" rx="6"/></g>
+<text class="t" x="530" y="171">Engineer</text><text class="s" x="635" y="171">applies one package</text>
+<text class="t" x="530" y="218">Tester</text><text class="s" x="635" y="218">runs the project's tests</text>
+<text class="t" x="530" y="265">Validator</text><text class="s" x="635" y="265">compares old and new behavior</text>
+<text class="t" x="530" y="312">Fixer</text><text class="s" x="635" y="312">rolls back what changed behavior</text>
+<text class="t" x="530" y="359">Reporter</text><text class="s" x="635" y="359">writes the report and the branch</text>
+<path d="M460 246H498" stroke="#666" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>

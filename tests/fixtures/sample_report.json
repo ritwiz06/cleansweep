@@ -26,7 +26,7 @@
           "file name matches 'debug*'",
           "no other file imports it",
           "not mentioned in project config files",
-          "quarantined at /Users/ritik/Documents/Projects/DataMining/CleanSweep/cleansweep/.cleansweep/quarantine/local_toy_repo/20261019T203254568418/debug_cart.py"
+          "quarantined at .cleansweep/quarantine/local_toy_repo/20261019T203254568418/debug_cart.py"
         ],
         "sources": [
           "patterns",
@@ -54,7 +54,7 @@
           "file name matches 'reproduce*'",
           "no other file imports it",
           "not mentioned in project config files",
-          "quarantined at /Users/ritik/Documents/Projects/DataMining/CleanSweep/cleansweep/.cleansweep/quarantine/local_toy_repo/20261019T203254667999/reproduce_bug.py"
+          "quarantined at .cleansweep/quarantine/local_toy_repo/20261019T203254667999/reproduce_bug.py"
         ],
         "sources": [
           "patterns",
@@ -82,7 +82,7 @@
           "file name matches '*_old.py'",
           "no other file imports it",
           "not mentioned in project config files",
-          "quarantined at /Users/ritik/Documents/Projects/DataMining/CleanSweep/cleansweep/.cleansweep/quarantine/local_toy_repo/20261019T203254762751/shopcart/pricing_old.py"
+          "quarantined at .cleansweep/quarantine/local_toy_repo/20261019T203254762751/shopcart/pricing_old.py"
         ],
         "sources": [
           "patterns",

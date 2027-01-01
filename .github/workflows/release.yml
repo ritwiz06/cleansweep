@@ -1,0 +1,81 @@
+# Started by hand only. PyPI needs a trusted publisher and both jobs need the "release"
+# environment, which are set up in the repository's settings before the first release.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to do with the build
+        type: choice
+        options: [build-only, pypi, ghcr]
+        default: build-only
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Frontend
+        run: npm ci && npm run build
+        working-directory: app/studio/frontend
+      - name: Build and check
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - name: Smoke test the wheel outside the checkout
+        run: |
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install "$(ls dist/*.whl)[studio]"
+          cp -r tests/fixtures/toy_repo /tmp/toy
+          cd /tmp && /tmp/venv/bin/cleansweep clean toy --no-llm --sandbox none --out /tmp/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    if: inputs.target == 'pypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  ghcr:
+    if: inputs.target == 'ghcr'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}

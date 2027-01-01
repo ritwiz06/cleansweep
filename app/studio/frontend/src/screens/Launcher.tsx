@@ -173,7 +173,7 @@ export function Launcher() {
                 )}
                 <label>
                   Model
-                  <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="default: VOYAGER_MODEL" aria-label="Model" />
+                  <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="default: CLEANSWEEP_LLM_MODEL" aria-label="Model" />
                 </label>
                 {kind !== "sweep" && (
                   <label className="check">

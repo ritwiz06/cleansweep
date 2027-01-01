@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from cleansweep.core.models import RunResult
+from cleansweep.llm.env import without_keys
 
 GIT_ID = [
     "-c",
@@ -140,7 +141,7 @@ class Workspace:
     def run(self, cmd: list[str], timeout: int = 300) -> tuple[int, str]:
         """Run a command inside the workspace; return (exit code, stdout+stderr)."""
         try:
-            env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **self.extra_env}
+            env = {**without_keys(os.environ), "PYTHONDONTWRITEBYTECODE": "1", **self.extra_env}
             proc = subprocess.run(
                 cmd, cwd=self.path, capture_output=True, text=True, timeout=timeout, env=env
             )

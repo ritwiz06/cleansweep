@@ -17,15 +17,16 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
-from cleansweep.core.config import load_config
+from cleansweep.core.config import REPO_ROOT, load_config
 from cleansweep.core.io import save_json, to_dict
 from cleansweep.core.models import METHODS, SweepReport
 from cleansweep.eval import run_hidden_checks, summarize
+from cleansweep.llm.env import setting
 from cleansweep.runlog import fold, list_runs, read_events  # noqa: F401  (re-exported for the pages)
 from cleansweep.workflow import run_sweep
 from cleansweep.workflow.sweep import make_llm
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = REPO_ROOT
 LIVE_DIR = ROOT / "results" / "raw" / "live"
 SHIPPED_DIR = ROOT / "demo" / "replay"
 TOY_REPO = ROOT / "tests" / "fixtures" / "toy_repo"
@@ -223,7 +224,7 @@ def run_live(
             target=str(target),
             method=method,
             judge_mode=os.environ.get(JUDGE_ENV) or "config",
-            model=os.environ.get("VOYAGER_MODEL"),
+            model=setting("VOYAGER_MODEL"),
         )
         with capture_logs(log):
             report = _run(target, cfg, method, log)

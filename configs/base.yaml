@@ -1,7 +1,9 @@
 core:
   out_dir: results/raw
   llm:
-    enabled: auto          # auto = use Voyager only when VOYAGER_API_KEY is set
+    enabled: auto          # auto = use the LLM only when a key is set
+    # CLEANSWEEP_LLM_API_KEY, _BASE_URL, _MODEL and _MODEL_ALT are read before these names, which
+    # the recorded experiments use (src/cleansweep/llm/env.py)
     base_url_env: VOYAGER_BASE_URL
     api_key_env: VOYAGER_API_KEY
     model_env: VOYAGER_MODEL

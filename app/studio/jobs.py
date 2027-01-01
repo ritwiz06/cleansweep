@@ -19,6 +19,7 @@ from pathlib import Path
 
 from cleansweep.agents.budgets import parse_budget
 from cleansweep.analysis.graph import iter_py_files
+from cleansweep.core.config import INSTALLED
 from cleansweep.core.models import METHODS
 
 from .files import ROOT
@@ -143,7 +144,7 @@ def command(spec: dict, run_id: str, runs: Path) -> tuple[list[str], Path, dict]
     model = spec.get("model") or None
     if model and not MODEL.match(model):
         raise JobError(f"not a model name: {model}")
-    env = {"VOYAGER_MODEL": model} if model else {}
+    env = {"CLEANSWEEP_LLM_MODEL": model} if model else {}
     py = [sys.executable, "-m"]
     folder = runs / run_id
     if kind == "sweep":
@@ -225,10 +226,11 @@ class JobManager:
         env["PYTHONPATH"] = os.pathsep.join(
             p for p in (str(ROOT / "src"), str(ROOT), env.get("PYTHONPATH", "")) if p
         )
+        cwd = logs if INSTALLED else ROOT  # an installed package's folder is not ours to write
         log = logs / f"{run_id}.log"
         with log.open("w", encoding="utf-8") as out:
             proc = subprocess.Popen(
-                argv, cwd=ROOT, env=env, stdout=out, stderr=subprocess.STDOUT, text=True
+                argv, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT, text=True
             )
         job = Job(run_id, spec.get("kind", "clean"), str(spec.get("target")), folder, log, proc)
         with self._lock:

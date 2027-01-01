@@ -15,6 +15,7 @@ from pathlib import Path
 
 from cleansweep.core.io import save_json
 from cleansweep.core.models import CleanupPlan, EditResult, SweepReport
+from cleansweep.llm.env import setting
 from cleansweep.reviewer.planner import scope_report
 from cleansweep.sandbox import open_workspace
 from cleansweep.sandbox.container import ContainerWorkspace, SandboxError, choose, open_container
@@ -240,7 +241,7 @@ def clean_project(
         "approve": approve is not None,
         "use_llm": use_llm,
         "test_args": list(test_args or []),
-        "model": os.environ.get(model_env),
+        "model": setting(model_env),
         "started": _now(),
         "sandbox": where,
         "sandbox_why": why,

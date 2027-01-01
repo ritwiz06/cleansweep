@@ -236,17 +236,18 @@ def cmd_watch(args) -> int:
 
 
 def cmd_studio(args) -> int:
-    from cleansweep.core.config import REPO_ROOT
+    from cleansweep.core.config import INSTALLED, REPO_ROOT
 
-    # Studio lives in the repository's app/ folder, next to the package
+    # Studio lives in the repository's app/ folder, or in the copy a wheel carries
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     try:
         from app.studio.server import serve
     except ImportError as exc:
-        print(f"cleansweep studio: {exc}; install requirements/rev.txt", file=sys.stderr)
+        print(f"cleansweep studio: {exc}; install the 'studio' extra", file=sys.stderr)
         return 1
-    return serve(args.port, args.runs, open_browser=not args.no_browser)
+    runs = args.runs or (Path.cwd() / "cleansweep-runs" if INSTALLED else None)
+    return serve(args.port, runs, open_browser=not args.no_browser)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -305,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--out", help="output folder (default: <project>-cleanup-<time> next to the project)"
     )
-    p.add_argument("--model", help="LLM model for the agents (default: VOYAGER_MODEL)")
+    p.add_argument("--model", help="LLM model for the agents (default: CLEANSWEEP_LLM_MODEL)")
     p.add_argument("--no-llm", action="store_true", help="run offline: the agents decide by rules")
     p.add_argument(
         "--exclude",

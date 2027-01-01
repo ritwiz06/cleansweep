@@ -6,11 +6,15 @@ reported table and figure rebuilds byte-identical in its new place.
 ```
 cleansweep/
 ├── README.md, CHANGELOG.md, CODEOWNERS   overview and quick start; release notes; review owners
+├── ROADMAP.md, CITATION.cff, LICENSE     planned work; how to cite; MIT
+├── CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md   for contributors
+├── .env.example                          the LLM settings to copy into .env
 ├── pyproject.toml                        package metadata, ruff and pytest settings
 ├── requirements.txt, requirements/       install entry point; per-area requirements it includes
 ├── configs/                              settings: base.yaml (core, guard, agents), data.yaml,
 │                                         exp.yaml, reviewer.yaml
-├── .github/workflows/                    CI definition (lint, offline tests, contract check)
+├── .github/workflows/                    CI (lint, offline tests, contract check); a release
+│                                         workflow started by hand
 ├── src/cleansweep/                       the package
 │   ├── core/                             contracts (models.py, contracts.py), config, JSON io
 │   ├── llm/                              LLM client with disk cache; FakeLLM for tests
@@ -54,6 +58,8 @@ cleansweep/
 │   ├── report/                           make_assets.py (report tables and figures), pipeline.mmd
 │   ├── tools/                            check_contracts.py, voyager_ping.py, core_make_samples.py,
 │   │                                     make_recording.py (Studio recordings), coverage.sh,
+│   │                                     check_model.py (can a model drive the agents?),
+│   │                                     wheel_files.py (build hook: what a wheel carries),
 │   │                                     housekeeping.py (see below), install_hooks.sh (the
 │   │                                     pre-push checks), stitch_talk.sh (joins the recorded talk)
 │   └── reproduce_tables.sh               rebuilds the aggregate tables and figures offline
@@ -70,11 +76,10 @@ cleansweep/
 │                                         ../cleansweep-archive/raw/)
 ├── data/splits/                          committed tier and repository splits (data/raw and
 │                                         data/processed are git-ignored)
-├── docs/                                 index, user guide, architecture, agentic design,
-│                                         requirements, experiments, results, Studio design,
-│                                         this file; images/studio/ (the user guide's
-│                                         screenshots); team/ (setup, tour, status, tasks
-│                                         and the talk, for the four of us)
+├── docs/                                 index, details, LLM setup, user guide, architecture,
+│                                         agentic design, requirements, experiments, results,
+│                                         Studio design, this file; images/ (the README's GIF and
+│                                         figure; studio/ has the user guide's screenshots)
 └── tests/                                mirrors the code: one folder per package (core/, llm/,
     │                                     sandbox/, analysis/, reviewer/, guard/, ranking/,
     │                                     scheduler/, workflow/, agents/, eval/, data/, mining/)
