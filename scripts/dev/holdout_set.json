@@ -1,0 +1,327 @@
+{
+ "chosen": "2026-12-31",
+ "seed": 20261231,
+ "candidates": 930,
+ "projects": [
+  {
+   "repo": "Farama-Foundation/Minigrid",
+   "commit": "f447bd1fdce864ba569a08d458ace084a10776da",
+   "python_files": 93,
+   "held_modules": 8,
+   "image": "python:3.11",
+   "suite_seconds": 101,
+   "held_passing": 3577
+  },
+  {
+   "repo": "winpython/winpython",
+   "commit": "69c2177176e152a2a6e381ba7cf4148becc55ff8",
+   "python_files": 39,
+   "held_modules": 7,
+   "image": "python:3.11",
+   "suite_seconds": 3,
+   "held_passing": 128
+  },
+  {
+   "repo": "django/daphne",
+   "commit": "d7a005258cce3ad7893a759274647f46331d782e",
+   "python_files": 26,
+   "held_modules": 4,
+   "image": "python:3.11",
+   "suite_seconds": 22,
+   "held_passing": 24
+  },
+  {
+   "repo": "grantjenks/python-diskcache",
+   "commit": "17d309381f06554895dada348eda3465370568fd",
+   "python_files": 36,
+   "held_modules": 3,
+   "image": "python:3.11",
+   "suite_seconds": 20,
+   "held_passing": 139
+  },
+  {
+   "repo": "mxmlnkn/ratarmount",
+   "commit": "f3339c0f7678cfc90cc73b6f98606066b20ce968",
+   "python_files": 113,
+   "held_modules": 14,
+   "image": "python:3.11",
+   "suite_seconds": 168,
+   "held_passing": 206
+  },
+  {
+   "repo": "sintel-dev/Orion",
+   "commit": "10b76ac4830af1750c67c85e002a0f36f4395807",
+   "python_files": 54,
+   "held_modules": 7,
+   "image": "python:3.11",
+   "suite_seconds": 11,
+   "held_passing": 43
+  },
+  {
+   "repo": "NVIDIA-Omniverse/kit-app-template",
+   "commit": "70b6e2da729246faa0cd792eae63a31151580b70",
+   "python_files": 89,
+   "held_modules": 13,
+   "image": "python:3.11",
+   "suite_seconds": 25,
+   "held_passing": 55
+  },
+  {
+   "repo": "natasha/natasha",
+   "commit": "08ae8452db9391f7c19730e61201cd442014a242",
+   "python_files": 33,
+   "held_modules": 3,
+   "image": "python:3.11",
+   "suite_seconds": 3,
+   "held_passing": 25
+  },
+  {
+   "repo": "explosion/thinc",
+   "commit": "232e28ad6cd25686d77fb2d17592fe786d3580b3",
+   "python_files": 168,
+   "held_modules": 22,
+   "image": "python:3.11",
+   "suite_seconds": 26,
+   "held_passing": 678
+  },
+  {
+   "repo": "vzhd1701/evernote-backup",
+   "commit": "1ba204de742e34d801e7bd07d464164573c39f56",
+   "python_files": 62,
+   "held_modules": 13,
+   "image": "python:3.11",
+   "suite_seconds": 7,
+   "held_passing": 262
+  }
+ ],
+ "dropped": [
+  {
+   "repo": "aws/aws-sdk-pandas",
+   "commit": "1c42c9b4ae5a75e3a45694c921215415735af8c2",
+   "python_files": 247,
+   "held_modules": 35,
+   "image": "python:3.11",
+   "suite_seconds": 240,
+   "held_passing": 0,
+   "dropped": "the suite takes more than 180 seconds"
+  },
+  {
+   "repo": "LaQuay/TDTChannels",
+   "commit": "35aa09b562bf278dc51400b2e6196b484205066f",
+   "python_files": 10,
+   "held_modules": 1,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "vietanhdev/anylabeling",
+   "commit": "88ec02acf18cb3dff49b70fdea606bc5d5b79140",
+   "python_files": 90,
+   "held_modules": 13,
+   "image": "python:3.11",
+   "suite_seconds": 0,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "taskiq-python/taskiq",
+   "commit": "70b2d2b81bffdc720537ddacad9045deed9ac87b",
+   "python_files": 181,
+   "held_modules": 28,
+   "image": "python:3.11",
+   "suite_seconds": 0,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "google-deepmind/acme",
+   "commit": "59d9a6769d9b082c636186e14fa27a557eca0703",
+   "python_files": 503,
+   "held_modules": 46,
+   "image": "python:3.11",
+   "suite_seconds": 0,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "google/spatial-media",
+   "commit": "71cc17e7a250ba105957c5b9b35756c27ed754b2",
+   "python_files": 16,
+   "held_modules": 0,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "layumi/Person_reID_baseline_pytorch",
+   "commit": "e6c8b82cc143c85f1427d27b9e19626ce2307e5b",
+   "python_files": 31,
+   "held_modules": 1,
+   "image": "python:3.11",
+   "dropped": "fewer than 4 test modules"
+  },
+  {
+   "repo": "pikepdf/pikepdf",
+   "commit": "d9d59b568941c3cea4c82b459737be2180283887",
+   "python_files": 192,
+   "held_modules": 48,
+   "image": "python:3.11",
+   "suite_seconds": 0,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "facebookresearch/fairseq2",
+   "dropped": "CalledProcessError: Command '['git', 'clone', '-q', '--depth', '1', 'https://github.com/facebookresearch/fairseq2', '/var/folders/x8/x5dcj98"
+  },
+  {
+   "repo": "nisrulz/android-tips-tricks",
+   "commit": "25ff8af67f8ef85b58cbd3dd9db30abd16190680",
+   "python_files": 1,
+   "held_modules": 0,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "google-deepmind/mctx",
+   "commit": "6c8e6b744fd87d4b1f478cee37284da5ff17c698",
+   "python_files": 16,
+   "held_modules": 2,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "serengil/retinaface",
+   "commit": "1984ad33047f1457df7e8db1ed9013cc5690449d",
+   "python_files": 19,
+   "held_modules": 2,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "sarperavci/CloudflareBypassForScraping",
+   "commit": "2a24842987f15f385f36d3455ae812a688848b18",
+   "python_files": 50,
+   "held_modules": 9,
+   "image": "python:3.12",
+   "suite_seconds": 1,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "binance/binance-public-data",
+   "commit": "65789b9bdaf74e065f9db6540296b148be0eac0a",
+   "python_files": 8,
+   "held_modules": 0,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "xlang-ai/OpenAgents",
+   "commit": "ff2e46440699af1324eb25655b622c4a131265bb",
+   "python_files": 1100,
+   "held_modules": 0,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "svpcom/wfb-ng",
+   "commit": "8cc9e8782b760d42020d679fde477415f742070a",
+   "python_files": 27,
+   "held_modules": 5,
+   "image": "python:3.11",
+   "suite_seconds": 0,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "meowcateatrat/elephant",
+   "commit": "acde5adac2088f3dedb7b1c74e4949d12b53f48f",
+   "python_files": 1057,
+   "held_modules": 0,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "genotrance/px",
+   "commit": "e71175298ef703cd1b520aa57a91584d5fd48db5",
+   "python_files": 51,
+   "held_modules": 15,
+   "image": "python:3.11",
+   "suite_seconds": 240,
+   "held_passing": 0,
+   "dropped": "the suite takes more than 180 seconds"
+  },
+  {
+   "repo": "leofan90/Awesome-World-Models",
+   "commit": "932806f007d4ce4a21cac169a08370533737f999",
+   "python_files": 5,
+   "held_modules": 1,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "jixiaozhong/Sonic",
+   "commit": "fd7ad2ead7b92f7eb5dd18eb757fa2efdd905338",
+   "python_files": 18,
+   "held_modules": 0,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "marshmallow-code/apispec",
+   "commit": "8b7c769163702480f46d2aa8964c604d828a13a5",
+   "python_files": 25,
+   "held_modules": 4,
+   "image": "python:3.11",
+   "suite_seconds": 1,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "tdrussell/diffusion-pipe",
+   "commit": "fa36dccb1c5cd0b9f70303a63d1670809b1fff2c",
+   "python_files": 65,
+   "held_modules": 2,
+   "image": "python:3.11",
+   "suite_seconds": 5,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "Codium-ai/AlphaCodium",
+   "commit": "136b6d3d2f8b47f4950693220b99211d50ed9d2b",
+   "python_files": 49,
+   "held_modules": 1,
+   "image": "python:3.11",
+   "dropped": "fewer than 4 test modules"
+  },
+  {
+   "repo": "pAulseperformance/awesome-pinescript",
+   "commit": "a98e02de6ace32c2c5b18f50babc85375afe4c85",
+   "python_files": 4,
+   "held_modules": 0,
+   "image": "python:3.11",
+   "dropped": "not 20 to 600 Python files"
+  },
+  {
+   "repo": "django-json-api/django-rest-framework-json-api",
+   "commit": "ca1e970a10b4cf1ed4de01f600e75a85f0cec04b",
+   "python_files": 88,
+   "held_modules": 14,
+   "image": "python:3.11",
+   "suite_seconds": 0,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  },
+  {
+   "repo": "arrobalytics/django-ledger",
+   "commit": "a7d6a4aec5cf081ef33dbf15afb8f2e67eb7c9d6",
+   "python_files": 221,
+   "held_modules": 21,
+   "image": "python:3.11",
+   "suite_seconds": 3,
+   "held_passing": 0,
+   "dropped": "fewer than 20 held-out tests pass twice"
+  }
+ ]
+}

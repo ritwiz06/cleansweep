@@ -46,6 +46,7 @@ CACHE = Path.home() / ".cache" / "cleansweep" / "bench"
 CASE_MINUTES = 75  # a run past its own 60-minute budget is stopped here
 GIT = ["git", "-c", "user.name=bench", "-c", "user.email=bench@example.com"]
 GIT += ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+GIT += ["-c", "gc.auto=0", "-c", "maintenance.auto=false"]  # a repack would race the clone
 
 
 def git(tree: Path, *args: str, stdin: str | None = None) -> str:
@@ -185,7 +186,12 @@ def injected_case(case: dict, folder: Path) -> tuple[Path, dict]:
     key = json.loads((raw / "key.json").read_text())
     toy = case["repo"] == "toy"
     source = raw / "repo" if toy else DATA / "data" / "raw" / "aidev" / "injected" / short
-    return checkout(str(source), key.get("sha") or "HEAD", folder / short), key
+    commit = "HEAD" if toy else key["target"].rpartition("@")[2]
+    tree = checkout(str(source), commit, folder / short)
+    found = score(tree, key)
+    if found["slop_removed"] or found["traps_removed"]:
+        raise RuntimeError(f"{short} at {commit[:10]} does not hold the plants of its key")
+    return tree, key
 
 
 def measure(name: str, case: dict, folder: Path, use_llm: bool) -> dict:
@@ -204,8 +210,9 @@ def measure(name: str, case: dict, folder: Path, use_llm: bool) -> dict:
         held = held_out(git(full, "ls-files").splitlines())
     seen = folder / "seen" / full.name  # what the run gets: the project without the held tests
     subprocess.run(["git", "clone", "-q", str(full), str(seen)], check=True)
-    git(seen, "rm", "-q", "-r", *held)
-    git(seen, "commit", "-q", "--no-verify", "-m", "the project as the run sees it")
+    if held:
+        git(seen, "rm", "-q", "-r", *held)
+        git(seen, "commit", "-q", "--no-verify", "-m", "the project as the run sees it")
     base = git(seen, "rev-parse", "HEAD").strip()
     test_args = case.get("test_args")
     start = time.time()
@@ -223,7 +230,8 @@ def measure(name: str, case: dict, folder: Path, use_llm: bool) -> dict:
     if key:
         out["plants"] = score(seen, key)
     before, after = suite(full, diff, held if key else None, case) if diff else ({}, {})
-    ours = [t for t in before if key or in_modules(t, held)]
+    # a project with one test module has none to hold out: all its tests count
+    ours = [t for t in before if key or not held or in_modules(t, held)]
     out["held_out"] = {
         "passing": sum(before[t] == "passed" for t in ours),
         "changed": [t for t in broken(before, after) if t in ours],
