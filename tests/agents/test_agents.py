@@ -582,3 +582,13 @@ def test_thorough_rewrite_comes_from_exact_edits_in_one_file(rt):
     missing = [{"old": "def nowhere():", "new": ""}]
     bad = ScriptedLLM([("Remove the duplicate `fmt`", json.dumps({"edits": missing}))])
     assert engineer.llm_rewrite(_llm_rt(rt, bad), item, rt.budget("engineer")) == ""
+
+
+def test_a_project_without_usable_tests_is_no_reason_to_stop(rt):
+    _llm_rt(rt, ScriptedLLM(default="{}"))
+    rt.baseline = {"passed": 0, "failed": 3, "flaky": []}
+    assert "stop" in manager._choices(rt, "AUDIT")
+    rt.untested = True
+    options = manager._choices(rt, "AUDIT")
+    assert "stop" not in options
+    assert "only when the probes cover it" in manager._status(rt, "AUDIT", "why", options)
