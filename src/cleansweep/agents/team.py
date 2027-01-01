@@ -59,7 +59,8 @@ def _validator(rt) -> None:
 
 def _engineer(rt) -> None:
     if rt.reverting:
-        engineer.revert_last(rt)
+        for _ in range(1 if rt.revert_all else tester.packages_to_undo(rt)):
+            engineer.revert_last(rt)
         return
     pkg = rt.package()
     if pkg.stage == "apply":

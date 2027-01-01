@@ -216,6 +216,30 @@ def test_final_check_tests_the_branch_that_is_delivered(rt, monkeypatch):
     assert seen and not any(seen)
 
 
+@pytest.mark.parametrize("culprit", [0, 2, 5])
+def test_a_worse_final_suite_is_traced_to_the_package_that_broke_it(rt, monkeypatch, culprit):
+    path = Path(rt.ws.path) / "shop/extra.py"
+    rt.packages = [Package(f"P{n}", "g", [], []) for n in range(6)]
+    for n, pkg in enumerate(rt.packages):
+        path.write_text(path.read_text() + f"X{n} = 1\n")
+        rt.ws.checkpoint("the edit")
+        pkg.status = "kept"
+        engineer.commit(rt, pkg)
+    (Path(rt.ws.path) / "tests").mkdir(exist_ok=True)
+    runs = []
+
+    def run(rt, paths=None):
+        runs.append(paths)
+        return None, {"shop.extra::t": "failed" if f"X{culprit} " in path.read_text() else "passed"}
+
+    monkeypatch.setattr(tester, "_run", run)
+    rt.broken_tests = ["shop.extra::t"]
+    rt.reverting, rt.revert_all = True, False
+    team._engineer(rt)
+    assert [p.status for p in rt.packages] == ["kept"] * culprit + ["reverted"] * (6 - culprit)
+    assert len(runs) <= 5 and all(r == ["shop/extra.py"] for r in runs)
+
+
 def test_an_edit_that_raises_is_skipped_and_the_package_goes_on(rt, monkeypatch):
     _ready(rt)
     planner.run(rt)

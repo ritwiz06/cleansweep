@@ -88,13 +88,46 @@ def baseline(rt) -> None:
     rt.log.v1("baseline", {"test_runs": rt.ws.test_runs})
 
 
-def _module_file_exists(root: Path, test_id: str) -> bool:
-    module = test_id.split("::", 1)[0]
-    parts = module.split(".")
+def _module_file(root: Path, test_id: str) -> str | None:
+    """The file a test id is from (pkg.test_mod.TestClass::test_x), if it exists."""
+    parts = test_id.split("::", 1)[0].split(".")
     for n in range(len(parts), 0, -1):
-        if (root / Path(*parts[:n])).with_suffix(".py").exists():
-            return True
-    return False
+        file = Path(*parts[:n]).with_suffix(".py")
+        if (root / file).exists():
+            return file.as_posix()
+    return None
+
+
+def _module_file_exists(root: Path, test_id: str) -> bool:
+    return _module_file(root, test_id) is not None
+
+
+def packages_to_undo(rt) -> int:
+    """After a worse final suite: how many kept packages, from the last one, to undo. A binary
+    search runs only the files of the tests that broke. 1 (undo one and look again) when those
+    files alone do not show the problem."""
+    kept = [p for p in rt.packages if p.status in ("kept", "repaired") and p.commit]
+    broken = rt.broken_tests
+    files = {_module_file(Path(rt.ws.path), t) for t in broken}
+    if len(kept) < 3 or not files or None in files:
+        return 1
+
+    def bad(n: int) -> bool:
+        """Whether the tests that broke still fail with the first n packages applied."""
+        rt.ws.rollback(kept[n - 1].commit if n else kept[0].parent)
+        statuses = _run(rt, sorted(files))[1]
+        return any(statuses.get(t) != "passed" for t in broken)
+
+    try:
+        if not bad(len(kept)) or bad(0):
+            return 1
+        good, worse = 0, len(kept)
+        while worse - good > 1:
+            middle = (good + worse) // 2
+            good, worse = (good, middle) if bad(middle) else (middle, worse)
+        return len(kept) - good
+    finally:
+        rt.ws.rollback(kept[-1].commit)
 
 
 def compare(rt, result, statuses: dict[str, str]) -> tuple[list[str], list[str]]:
@@ -188,6 +221,7 @@ def final_check(rt) -> bool:
         return True
     result, statuses = _run(rt)
     new, removed = compare(rt, result, statuses)
+    rt.broken_tests = new
     passed = sum(s == "passed" for s in statuses.values())
     rt.final = {
         "ok": not new,
