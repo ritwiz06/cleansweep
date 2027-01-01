@@ -70,8 +70,31 @@ def cmd_show(args) -> int:
     return 0
 
 
+VERDICTS_PER_LINE = 25  # INVESTIGATE can take minutes: one progress line per this many verdicts
+
+
+class _Progress:
+    """Prints a run's phases, packages and problems as they happen."""
+
+    def __init__(self):
+        self.verdicts = 0
+
+    def __call__(self, event: dict) -> None:
+        if event["kind"] == "tool_call" and event["payload"].get("tool") == "run_tests":
+            run = event["payload"].get("args", {}).get("run")
+            if run:
+                print(f"   running the tests, baseline run {run}", file=sys.stderr)
+        elif event["phase"] == "INVESTIGATE" and event["payload"].get("stop"):
+            self.verdicts += 1
+            if self.verdicts % VERDICTS_PER_LINE == 0:
+                print(f"   {self.verdicts} candidates decided", file=sys.stderr)
+        _progress(event)
+
+
 def _progress(event: dict) -> None:
     kind, p = event["kind"], event["payload"]
+    if p.get("status") == "split":
+        return  # its halves are reported
     if kind == "run_start" and p.get("resumed_at"):
         print(f"-> resumed at {p['resumed_at']}", file=sys.stderr)
     elif kind == "phase_change":
@@ -110,7 +133,7 @@ def cmd_clean(args) -> int:
             result = resume_project(
                 args.resume,
                 cfg,
-                on_event=None if args.quiet else _progress,
+                on_event=None if args.quiet else _Progress(),
                 approve=_ask_approval if sys.stdin.isatty() else None,
             )
         except (FileNotFoundError, ValueError) as exc:
@@ -165,7 +188,7 @@ def cmd_clean(args) -> int:
             mode=args.mode or project.get("mode"),
             dry_run=args.dry_run,
             approve=_ask_approval if args.approve_plan else None,
-            on_event=None if args.quiet else _progress,
+            on_event=None if args.quiet else _Progress(),
             use_llm=not args.no_llm,
             test_args=shlex.split(test_args) if test_args else None,
             exclude=[e.rstrip("/") + "/" for e in exclude],
@@ -196,6 +219,9 @@ def _print_result(result: dict) -> int:
     )
     if result["branch"]:
         print(f"Branch: {result['branch']} in {result['workspace']}")
+        print("To review it, in your git project:")
+        print(f"  git fetch {result['workspace']} {result['branch']}")
+        print("  git diff HEAD...FETCH_HEAD    # git merge FETCH_HEAD takes it")
     for path in result["files"]:
         print(f"  {path}")
     return 0 if s["verdict"] in ("everything runs", "nothing applied") else 1

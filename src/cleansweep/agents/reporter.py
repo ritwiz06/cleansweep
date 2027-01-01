@@ -96,6 +96,24 @@ def _ui_line(rt) -> str | None:
     )
 
 
+SHOWN = 5  # suggestions per category before the folded rest
+
+
+def suggestions(items: list) -> list[str]:
+    """The suggestions by category, the biggest last; long lists are folded after SHOWN."""
+    groups: dict[str, list[str]] = {}
+    for i in items:
+        groups.setdefault(i.category, []).append(f"- `{i.unit.key}`: {i.reason}")
+    lines = []
+    for category, rows in sorted(groups.items(), key=lambda g: (len(g[1]), g[0])):
+        lines += [f"### {category.replace('_', ' ').capitalize()} ({len(rows)})", "", *rows[:SHOWN]]
+        if len(rows) > SHOWN:
+            more = f"<details><summary>{len(rows) - SHOWN} more</summary>"
+            lines += ["", more, "", *rows[SHOWN:], "", "</details>"]
+        lines.append("")
+    return lines[:-1]
+
+
 def report_md(rt, s: dict, delivered: dict) -> str:
     brief = rt.brief or {}
     lines = [
@@ -158,6 +176,8 @@ def report_md(rt, s: dict, delivered: dict) -> str:
         "|---|---|---|---|",
     ]
     for p in rt.packages:
+        if p.status == "split":
+            continue  # its halves have their own rows
         lines.append(
             f"| {p.package_id} | {p.goal} | {p.status.replace('_', ' ')} | "
             f"{(p.commit or '')[:10]} |"
@@ -176,7 +196,7 @@ def report_md(rt, s: dict, delivered: dict) -> str:
     ]
     if suggest:
         lines += ["", "## Suggestions (not applied)", ""]
-        lines += [f"- `{i.unit.key}` ({i.category}): {i.reason}" for i in suggest]
+        lines += suggestions(suggest)
     if rt.lessons.lessons:
         lines += ["", "## Lessons learned", ""]
         lines += [f"- {les['lesson_id']}: {les['reason']}" for les in rt.lessons.lessons]
