@@ -229,6 +229,9 @@
   "hc/logs/tests/test_sendlogs.py::datetime.timedelta::unused_import": [
    "ok"
   ],
+  "hc/logs/tests/test_sendlogs.py::django.utils.timezone.now::unused_import": [
+   "ok"
+  ],
   "requirements.txt::PyJWT::unused_dependency": [
    "wrong_reading",
    "imported as jwt"
@@ -402,6 +405,9 @@
    "ok"
   ],
   "shopcart/cart.py::os::unused_import": [
+   "ok"
+  ],
+  "shopcart/cart.py::textwrap::unused_import": [
    "ok"
   ],
   "shopcart/commands.py::L33-33::debug_leftover": [
