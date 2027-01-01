@@ -42,7 +42,10 @@ def baseline(rt) -> None:
     if rt.ws.test_command.get("runner") == "none":
         runs = 0  # nothing to run: the baseline records no tests
     results, statuses = [], []
+    slow = float(rt.acfg.get("full_suite_max_s", 120))
     for n in range(runs):
+        if n == 2 and results[0].duration_s > slow:
+            break  # two runs of a slow suite are enough; the time is better spent on the edits
         rt.log.emit("tool_call", agent=NAME, payload={"tool": "run_tests", "args": {"run": n + 1}})
         result, status = _run(rt)
         results.append(result)
@@ -67,7 +70,7 @@ def baseline(rt) -> None:
         reason = "no test passes"  # every test fails or flakes: none can show a change
     rt.baseline = {
         "ok": reason is None,  # no test gave a result: nothing can be verified
-        "runs": runs,
+        "runs": len(results),
         "passed": len(stable),
         "failed": len(failing),
         "errors": min((r.errors for r in results), default=0),

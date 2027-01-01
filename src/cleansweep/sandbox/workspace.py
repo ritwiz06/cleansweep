@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -38,11 +39,9 @@ OWNER_FILE = "cleansweep_owner"  # in a workspace's .git: the pid of the process
 # Runs a unittest suite with the project's interpreter and writes a JUnit file like pytest's:
 # argv = junit path, start folder, top folder, pattern, then module names to run instead.
 UNITTEST_PY = r"""
-import sys, unittest, xml.etree.ElementTree as ET
+import os, re, sys, traceback, unittest, xml.etree.ElementTree as ET
 out, start, top, pattern, *names = sys.argv[1:]
 sys.path.insert(0, top)
-loader = unittest.TestLoader()
-suite = loader.loadTestsFromNames(names) if names else loader.discover(start, pattern, top)
 prefix = "" if top in (".", "") else top.strip("/").replace("/", ".") + "."
 root, seen = ET.Element("testsuite"), set()
 class Result(unittest.TestResult):
@@ -63,8 +62,31 @@ class Result(unittest.TestResult):
     def addSubTest(self, test, sub, err):
         if err is not None:
             self.case(test, "failure", self._exc_info_to_string(err, test))
+def django_tests():
+    # the suite `manage.py test` runs, with Django set up and its test databases made
+    manage = os.path.join(top, "manage.py")
+    text = open(manage, encoding="utf-8").read() if os.path.isfile(manage) else ""
+    found = re.search(r"DJANGO_SETTINGS_MODULE['\"]\s*[,\]]\s*=?\s*['\"]([\w.]+)", text)
+    if not found:
+        return None
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", found.group(1))
+    try:
+        import django
+        from django.test.runner import DiscoverRunner
+        django.setup()
+        runner = DiscoverRunner(verbosity=0, interactive=False, pattern=pattern)
+        runner.setup_test_environment()
+        tests = runner.build_suite(names or [start])
+        runner.setup_databases()  # in the sandbox; nothing needs them after this process
+        return tests
+    except Exception:
+        traceback.print_exc()  # no database here: run what works without one
+        return None
+def plain_tests():
+    loader = unittest.TestLoader()
+    return loader.loadTestsFromNames(names) if names else loader.discover(start, pattern, top)
 result = Result()
-suite.run(result)
+(django_tests() or plain_tests()).run(result)
 ET.ElementTree(root).write(out)
 sys.exit(int(any(len(case) and case[0].tag in ("failure", "error") for case in root)))
 """
@@ -107,6 +129,12 @@ def junit_statuses(xml_path: str | Path) -> dict[str, str]:
             "failure", "failed"
         )
     return out
+
+
+def own_cache(folder: str | Path) -> list[str]:
+    """pytest options that keep its cache in a new folder, out of the project. Turning the cache
+    plugin off instead breaks projects that set cache_dir or pass --lf or --ff."""
+    return ["-o", f"cache_dir={folder}/cs_pytest_{uuid.uuid4().hex[:8]}"]
 
 
 class Workspace:
@@ -166,8 +194,7 @@ class Workspace:
                     "-m",
                     "pytest",
                     "-q",
-                    "-p",
-                    "no:cacheprovider",
+                    *own_cache(tmp),
                     f"--junitxml={xml}",
                     *self.pytest_args,
                     *(test_paths or self.test_command.get("paths", [])),
@@ -223,7 +250,7 @@ class Workspace:
         self, rel_path: str, timeout: int = 900, with_directives: bool = True
     ) -> tuple[int, str]:
         """Run the project's test command on a generated probe test file (pytest here)."""
-        cmd = [self.python, "-m", "pytest", "-q", "-p", "no:cacheprovider", rel_path]
+        cmd = [self.python, "-m", "pytest", "-q", *own_cache(Path(self.path) / ".git"), rel_path]
         return self.run(cmd, timeout=timeout)
 
     def coverage_json(self, test_paths: list[str] | None = None) -> str | None:
@@ -243,8 +270,7 @@ class Workspace:
                 "-m",
                 "pytest",
                 "-q",
-                "-p",
-                "no:cacheprovider",
+                *own_cache(out_dir),
                 *self.pytest_args,
                 *(test_paths or []),
             ]

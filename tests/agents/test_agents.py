@@ -17,6 +17,7 @@ from cleansweep.agents import (
 from cleansweep.agents.delivery import prepare_workspace
 from cleansweep.agents.runtime import Package, Runtime
 from cleansweep.agents.scripted import ScriptedLLM, final
+from cleansweep.core.models import RunResult
 
 
 @pytest.fixture
@@ -582,3 +583,11 @@ def test_thorough_rewrite_comes_from_exact_edits_in_one_file(rt):
     missing = [{"old": "def nowhere():", "new": ""}]
     bad = ScriptedLLM([("Remove the duplicate `fmt`", json.dumps({"edits": missing}))])
     assert engineer.llm_rewrite(_llm_rt(rt, bad), item, rt.budget("engineer")) == ""
+
+
+def test_a_slow_suite_gets_two_baseline_runs(rt, monkeypatch):
+    rt.acfg["full_suite_max_s"] = 10
+    slow = RunResult(ok=True, passed=1, duration_s=11)
+    monkeypatch.setattr(tester, "_run", lambda rt: (slow, {"tests.t::a": "passed"}))
+    tester.baseline(rt)
+    assert rt.baseline["runs"] == 2 and rt.baseline["stable_pass"] == ["tests.t::a"]
