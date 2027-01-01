@@ -351,8 +351,9 @@ project's own modules are never stubbed. v1 never asks for this, so its probes a
   failure sends the candidate to `suggest`; a package that cannot be verified is rolled back; an
   edit that raises (a file that does not parse, such as a template named `*.py`) is undone and
   skipped, and the package goes on.
-- A single LLM request that takes over 10 minutes is cancelled and logged (the client's timeout
-  is 600 s), and the step counts as failed.
+- A single LLM request that takes over 3 minutes is cancelled, logged and sent once more
+  (`timeout_s`, `timeout_retries`; 10 minutes and no second try in the experiments); after that the
+  step counts as failed.
 
 ## 13. Latency and budgets
 

@@ -99,9 +99,12 @@ class Runtime:
         )
         self.run_budget = RunBudget.from_cfg(self.acfg.get("budget"))
         self.llm = None
+        self.cached_free = self.acfg.get("cached_requests") == "free"
         if llm is not None:
             parallel = int(self.acfg.get("parallel_llm", 3))
-            self.llm = AgentLLM(llm, self.redact, self.log, self.run_budget, parallel)
+            self.llm = AgentLLM(
+                llm, self.redact, self.log, self.run_budget, parallel, self.cached_free
+            )
         self.board = MessageBoard(self.log, broadcast=self.ablation == "broadcast")
         self.cache = ArtifactCache(self.out / "cache", self.redact)
         self.phases = PhaseMachine(self.log)

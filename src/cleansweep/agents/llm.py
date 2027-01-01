@@ -36,13 +36,20 @@ class AgentLLM:
     events name the agent."""
 
     def __init__(
-        self, llm, redact, log=None, run_budget: RunBudget | None = None, parallel: int = 3
+        self,
+        llm,
+        redact,
+        log=None,
+        run_budget: RunBudget | None = None,
+        parallel: int = 3,
+        cached_free: bool = False,
     ):
         self.inner = llm
         self.model = getattr(llm, "model", None)
         self.redact = redact
         self.log = log
         self.run_budget = run_budget or RunBudget()
+        self.cached_free = cached_free  # replies from the cache don't use the run's budget
         self._slots = threading.Semaphore(max(1, parallel))
         self._lock = threading.Lock()
         self.n = 0
@@ -52,13 +59,20 @@ class AgentLLM:
     def _clean(self, messages: list[dict]) -> list[dict]:
         return [{**m, "content": self.redact(m.get("content") or "")} for m in messages]
 
+    def _is_free(self, method: str, messages, temperature, seed, extra_body) -> bool:
+        if not self.cached_free or not hasattr(self.inner, "has_cached"):
+            return False
+        as_json = method == "chat_json"
+        return self.inner.has_cached(messages, temperature, seed, extra_body, as_json)
+
     def _call(self, method: str, messages, temperature, seed, extra_body):
         agent = current_agent() or "unknown"
         budget = getattr(_local, "budget", None)
         if budget is not None:
             budget.charge_llm()
-        self.run_budget.take_llm_call()
         clean = self._clean(messages)
+        if not self._is_free(method, clean, temperature, seed, extra_body):
+            self.run_budget.take_llm_call()
         with self._lock:
             self.n += 1
             n = self.n

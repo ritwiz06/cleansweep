@@ -154,6 +154,25 @@ def test_timeouts_and_client_errors_are_not_retried():
         assert llm.usage()["llm_failures"] == 1
 
 
+def test_a_timed_out_request_is_sent_again_as_often_as_asked():
+    fake = FakeOpenAI([APITimeoutError("Request timed out.")] * 2 + ["late"])
+    llm = LLMClient("m", openai_client=fake, timeout_retries=1)
+    with pytest.raises(LLMError):
+        llm.chat([{"role": "user", "content": "x"}])
+    assert len(fake.kwargs) == 2
+    assert llm.chat([{"role": "user", "content": "x"}]) == "late"
+
+
+def test_has_cached_knows_both_kinds_of_request(tmp_path):
+    llm, _ = client(["plain", "[1]"], tmp_path)
+    msgs = [{"role": "user", "content": "x"}]
+    assert not llm.has_cached(msgs) and not llm.has_cached(msgs, as_json=True)
+    llm.chat(msgs)
+    assert llm.has_cached(msgs) and not llm.has_cached(msgs, as_json=True)
+    llm.chat_json(msgs)
+    assert llm.has_cached(msgs, as_json=True) and not llm.has_cached(msgs, extra_body={"a": 1})
+
+
 def test_chat_json_retry_and_failure_are_recorded():
     llm, fake = client(["not json", "[1]"])
     assert llm.chat_json([{"role": "user", "content": "x"}]) == [1]
