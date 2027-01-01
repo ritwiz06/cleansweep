@@ -109,12 +109,22 @@ for name in json.loads(sys.argv[1]):
     if users:
         out[name] = "required by " + ", ".join(sorted(users)[:3])
         continue
-    for f in dists[key].files or []:
+    files = dists[key].files or []  # read once: the list is itself one of the moved files
+    for f in files:
         src = str(dists[key].locate_file(f))
         if os.path.lexists(src):
             dst = STASH + os.path.abspath(src)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.move(src, dst)
+    # a folder left without its files would still import, as an empty namespace package
+    tops = {str(f).split("/")[0] for f in files if "/" in str(f)}
+    for top in tops - {"..", "bin"}:
+        root = str(dists[key].locate_file(top))
+        for folder, _, files in os.walk(root, topdown=False):
+            for f in files if all(f.endswith(".pyc") for f in files) else ():
+                os.remove(os.path.join(folder, f))
+            if not os.listdir(folder):
+                os.rmdir(folder)
     out[name] = "hidden"
 print(json.dumps(out))
 """

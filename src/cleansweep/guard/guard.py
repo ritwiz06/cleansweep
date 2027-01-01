@@ -133,10 +133,7 @@ def verify(before, after, touched: list[CodeUnit], llm, cfg: dict) -> tuple[bool
 
 
 STATIC_ONLY = "checked statically only: this workspace can't uninstall packages"
-VERIFIED = {
-    "hidden": "verified: the tests pass without it installed",
-    "not installed": "verified: not installed in the test environment",
-}
+VERIFIED = {"hidden": "verified: the tests pass without it installed"}
 
 
 def ast_unchanged(ws, start: str) -> bool:
@@ -155,12 +152,18 @@ def ast_unchanged(ws, start: str) -> bool:
 
 def check_dependencies(ws, baseline: RunResult, names: list[str], info: dict) -> bool:
     """Rerun the tests with the removed packages uninstalled, where the workspace can; a
-    package another installed one requires stays installed, so its removal changes nothing."""
+    package another installed one requires stays installed, so its removal changes nothing. A
+    package the environment doesn't have can't be checked, so its removal is refused."""
     states = ws.hide_packages(names)
     if states is None:
         info["dependencies"] = dict.fromkeys(names, STATIC_ONLY)
         return True
     try:
+        missing = [n for n, s in states.items() if s == "not installed"]
+        if missing:
+            info.update(check="dependency")
+            info["log"] = f"not installed in the test environment, can't check: {missing}"
+            return False
         if "hidden" in states.values():
             result = ws.run_tests(None)
             new = _new_failures(baseline, result)
