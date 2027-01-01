@@ -1,5 +1,7 @@
 """One focused test per agent, on a small runtime over a scratch copy of the mini project."""
 
+from pathlib import Path
+
 import pytest
 
 from cleansweep.agents import (
@@ -11,6 +13,7 @@ from cleansweep.agents import (
     manager,
     planner,
     reporter,
+    team,
     tester,
     validator,
 )
@@ -164,12 +167,53 @@ def test_engineer_applies_commits_and_reverts(rt):
     commits = [p.commit for p in rt.packages]
     assert len(set(commits)) == 3 and rt.delivery_tip == commits[-1]
     assert engineer.revert_last(rt) and rt.packages[-1].status == "reverted"
-    assert rt.delivery_tip == rt.packages[1].commit  # the branch is rebuilt without it
+    assert rt.delivery_tip == rt.packages[1].commit  # the branch ends before it
+    assert "def legacy_beta" in (Path(rt.ws.path) / "shop/extra.py").read_text()
     missing = Package("P9", "nothing", ["no-such-item"], [])
     rt.items["no-such-item"] = rt.items[rt.packages[0].items[0]]
     rt.ws.rollback(rt.ws.base)
     engineer.apply(rt, missing)  # the import is already gone at base? no: base still has it
     assert missing.status in ("applied", "skipped")
+
+
+def test_undo_keeps_blank_lines_and_ends_at_the_base(rt):
+    """The patch of an edit above blank lines ends in blank context; undoing it must not need it."""
+    _ready(rt)
+    planner.run(rt)
+    path = Path(rt.ws.path) / "shop/extra.py"
+    path.write_text("".join(f"x{n} = {n}\n\n\n\n" for n in range(3)))
+    rt.ws.base = rt.ws.checkpoint("base")
+    for n, pkg in enumerate(rt.packages):
+        path.write_text(path.read_text().replace(f"x{n} = {n}\n", ""))
+        rt.ws.checkpoint("the edit")
+        pkg.status = "kept"
+        engineer.commit(rt, pkg)
+    while engineer.revert_last(rt):
+        kept = [p for p in rt.packages if p.status == "kept"]
+        assert rt.delivery_tip == (kept[-1].commit if kept else None)
+        assert path.read_text().count(" = ") == 3 - len(kept)
+
+
+def test_final_check_tests_the_branch_that_is_delivered(rt, monkeypatch):
+    """An undo that failed halfway left the workspace without the package, the branch with it."""
+    _ready(rt)
+    planner.run(rt)
+    pkg = rt.packages[2]
+    engineer.apply(rt, pkg)
+    pkg.status = "kept"
+    engineer.commit(rt, pkg)
+    rt.ws.rollback(rt.ws.base)
+    seen = []
+    run = rt.ws.run_tests
+
+    def spy(*args, **kwargs):
+        seen.append("legacy_beta" in (Path(rt.ws.path) / "shop/extra.py").read_text())
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(rt.ws, "run_tests", spy)
+    team._tester(rt)
+    assert rt.final["ok"]
+    assert seen and not any(seen)
 
 
 def test_an_edit_that_raises_is_skipped_and_the_package_goes_on(rt, monkeypatch):

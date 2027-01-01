@@ -40,7 +40,8 @@ def _tester(rt) -> None:
     elif phase == "EXECUTE" and not rt.reverting:
         pkg = rt.package()
         pkg.stage = "validate" if tester.check_package(rt, pkg) else "fix"
-    else:
+    else:  # on the tree that is delivered, also when an agent failed halfway through an undo
+        rt.ws.rollback(rt.delivery_tip or rt.ws.base)
         tester.final_check(rt)
 
 
