@@ -134,7 +134,16 @@
   ]
  },
  "dropkit": {
+  "dropkit/api.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "dropkit/config.py::L357-357::debug_leftover": [
+   "ok"
+  ],
   "dropkit/config.py::L362-364::commented_code": [
+   "ok"
+  ],
+  "dropkit/version_check.py::textwrap::unused_import": [
    "ok"
   ]
  },
@@ -289,6 +298,9 @@
    "ok"
   ],
   "src/posting/widgets/request/request_auth.py::textual.types.InputValidationOn::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/request/request_editor.py::posting.widgets.request.path_editor.PathParamsTable::unused_import": [
    "ok"
   ],
   "src/posting/widgets/request/request_editor.py::posting.widgets.request.url_bar.UrlInput::unused_import": [
