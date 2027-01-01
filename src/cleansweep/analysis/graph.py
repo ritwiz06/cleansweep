@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import builtins
 import os
 import re
 import tomllib
@@ -392,7 +393,8 @@ def external_bases(
     mod: _Module, name: str, by_name: dict[str, _Module], seen: set[tuple[str, str]]
 ) -> Iterator[str]:
     """Dotted names of the bases outside the project a class inherits from, depth first,
-    following bases through the project's modules."""
+    following bases through the project's modules. A built-in is builtins.<name>; a name that comes
+    from nowhere visible (a star import) is yielded as it is."""
     node = mod.defs.get(name)
     if not isinstance(node, ast.ClassDef) or (mod.path, name) in seen:
         return
@@ -404,8 +406,10 @@ def external_bases(
         head, *rest = ast.unparse(base).split(".")
         alias = mod.aliases.get(head)
         if alias is None:
-            if not rest:
+            if head in mod.defs and not rest:
                 yield from external_bases(mod, head, by_name, seen)
+            elif head not in mod.defs:
+                yield f"builtins.{head}" if hasattr(builtins, head) else ".".join([head, *rest])
         elif alias[0] == "module":
             module = ".".join([alias[1], *rest[:-1]])
             if module in by_name:

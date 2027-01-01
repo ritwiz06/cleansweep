@@ -165,7 +165,7 @@ def test_keep_dynamic_refs_moves_units_reached_by_name_to_suggest(tmp_path):
     )
     assert moved[0].evidence == ["reached by name: registered by @app.route"]
     assert keep_dynamic_refs(items("duplicate"), graph, True)[0].lane == "suggest"
-    assert keep_dynamic_refs(items("wrapper"), graph, "on")[0].lane == "safe"
+    assert keep_dynamic_refs(items("wrapper"), graph, "on")[0].lane == "suggest"
     assert [i.lane for i in keep_dynamic_refs(items(), graph, "off")] == ["safe", "safe"]
     assert [i.lane for i in keep_dynamic_refs(items(), graph, False)] == ["safe", "safe"]
     with pytest.raises(ValueError, match="dynamic_refs"):

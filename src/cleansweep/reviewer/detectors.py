@@ -311,6 +311,7 @@ def keep_public_api(
     return items
 
 
+BY_NAME = ("dead_code", "duplicate", "wrapper")  # edits that take a function's name away
 FRAMEWORK_REASON = "{framework} calls this method by name; nothing in the project calls it"
 
 
@@ -326,7 +327,7 @@ def keep_framework_callbacks(
         return items
     for item in items:
         framework = graph.framework_callback(item.unit.key)
-        if item.category not in ("dead_code", "duplicate") or framework is None:
+        if item.category not in BY_NAME or framework is None:
             continue
         reason = FRAMEWORK_REASON.format(framework=framework)
         if item.lane == "safe":
@@ -361,7 +362,7 @@ def keep_dynamic_refs(items: list[CleanupItem], graph, setting=None) -> list[Cle
     if not is_on("dynamic_refs", setting) or graph is None:
         return items
     for item in items:
-        if item.category not in ("dead_code", "duplicate"):
+        if item.category not in BY_NAME:
             continue
         refs = graph.dynamic_refs(item.unit.key)
         if not refs:
