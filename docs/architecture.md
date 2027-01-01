@@ -198,8 +198,6 @@ The experiment scripts in `scripts/` are described in `docs/experiments.md`.
 - Probes test only the inputs the model thinks of.
 - Duplicate merges and wrapper inlining rewrite uses in the same file only; other cases are
   suggested.
-- Duplicate finding compares all pairs, which is fine for one agent's changes and slow for a
-  whole large repository.
 - The Scheduler replay uses the static detectors at sampled commits and estimates test runs.
 - Dependency removals are verified by uninstalling only in AIDev containers; elsewhere they
   are "checked statically only".

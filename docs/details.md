@@ -587,8 +587,7 @@ code-level edits comes from the rest:
 - **Rewrites only handle uses in the same file**; other duplicates go to the suggest lane.
 - **Judge decisions are model output.** They were consistent across runs and models on the
   answer keys, but that isn't guaranteed. The run seed is recorded, not sent to the judge.
-- **Scale.** Duplicate finding is pairwise (O(n²)), fine for agent-scoped code but slow on a
-  whole large repository. A timed-out model request (600 s) is not retried.
+- **Timeouts.** A timed-out model request (600 s) is not retried.
 - **Measurement.** SWE-bench images run under amd64 emulation on arm64; hidden checks on AIDev
   are second-model tests of public functions, so they don't see UI callbacks or uninstalled
   packages; the scheduler replay uses static detectors and estimated test runs.
