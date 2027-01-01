@@ -373,3 +373,16 @@ def test_a_class_a_plugin_loader_can_find_is_reached_by_name(tmp_path):
     graph = build_graph(str(tmp_path))
     assert "looks for classes at run time" in graph.dynamic_refs("fish.py::Fish")[0]
     assert not graph.dynamic_refs("fish.py::Plain") and not graph.dynamic_refs("fish.py::Oops")
+
+
+def test_loading_a_named_module_or_a_test_that_loads_is_not_a_plugin_loader(tmp_path):
+    files = {
+        "fish.py": "class Animal:\n    pass\n\n\nclass Fish(Animal):\n    pass\n",
+        "app.py": "from importlib import import_module\n\nimport_module('fish')\n",
+        "test_all.py": "import pkgutil\n\nfor m in pkgutil.iter_modules():\n    pass\n",
+    }
+    for name, text in files.items():
+        (tmp_path / name).write_text(text)
+    assert not build_graph(str(tmp_path)).dynamic_refs("fish.py::Fish")
+    (tmp_path / "app.py").write_text(files["app.py"].replace("'fish'", "input()"))
+    assert build_graph(str(tmp_path)).dynamic_refs("fish.py::Fish")

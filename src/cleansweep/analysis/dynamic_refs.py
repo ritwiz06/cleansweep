@@ -20,7 +20,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 from .frameworks import discovered_base, module_hook
-from .graph import SKIP_DIRS, CodeGraph, _Module, external_bases, import_name
+from .graph import SKIP_DIRS, CodeGraph, _Module, external_bases, import_name, is_test_file
 
 CONFIG_SUFFIXES = (".toml", ".yaml", ".yml", ".json", ".ini", ".cfg")
 MAX_CONFIG_BYTES = 1_000_000
@@ -328,10 +328,9 @@ class _Resolver:
         """Subclasses of the project's own classes, when the project itself looks through modules
         for classes (plugins): the loader finds them without naming them."""
         scans = any(
-            isinstance(n, ast.Name | ast.Attribute)
-            and {getattr(n, "id", ""), getattr(n, "attr", "")} & DISCOVERY
+            _looks_for_classes(mod.tree)
             for mod in self.g.modules.values()
-            for n in (ast.walk(mod.tree) if mod.tree else ())
+            if mod.tree and not is_test_file(mod.path)
         )
         for mod in self.g.modules.values() if scans else ():
             for cls, node in mod.defs.items():
@@ -607,6 +606,20 @@ def _project_class(mod: _Module, base: ast.expr, by_name: dict[str, _Module]) ->
         return True
     alias = mod.aliases.get(head)
     return alias is not None and alias[1] in by_name
+
+
+def _looks_for_classes(tree: ast.Module) -> bool:
+    """Whether code goes through modules it does not name: import_module("pkg.mod") names it."""
+    named = {
+        id(n.func)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant)
+    }
+    return any(
+        {getattr(n, "id", ""), getattr(n, "attr", "")} & DISCOVERY and id(n) not in named
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Name | ast.Attribute)
+    )
 
 
 def _may_call(base: str, method: str) -> bool:
