@@ -611,7 +611,7 @@ def _keeper(graph, units: list[CodeUnit], scope=None) -> CodeUnit:
 def detect_duplicates(
     repo_dir: str, graph, threshold: float, skip_paths: set[str], scope=None
 ) -> list[CleanupItem]:
-    from cleansweep.analysis.minhash import body_text
+    from cleansweep.analysis.minhash import body_texts
 
     from .rewrite import duplicate_patch
 
@@ -640,14 +640,15 @@ def detect_duplicates(
         groups.setdefault(find(key), []).append(unit)
 
     items = []
+    bodies = body_texts(repo_dir) if groups else {}
     for members in groups.values():
         keep = _keeper(graph, members, scope)
-        keep_body = body_text(repo_dir, keep)
+        keep_body = bodies.get(keep.key, "")
         for dup in members:
             if dup.key == keep.key or (scope is not None and not scope.covers(dup)):
                 continue
             sim = best.get((dup.key, keep.key), 0.0)
-            exact = body_text(repo_dir, dup) == keep_body
+            exact = bodies.get(dup.key, "") == keep_body
             evidence = [
                 f"{'identical body' if exact else 'near-identical body'} to {keep.key} "
                 f"(similarity {sim:.2f})"
