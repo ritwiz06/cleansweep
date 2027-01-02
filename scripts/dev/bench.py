@@ -56,9 +56,11 @@ def git(tree: Path, *args: str, stdin: str | None = None) -> str:
     return proc.stdout
 
 
-def cases(only: list[str] | None = None, slow: bool = False) -> dict[str, dict]:
+def cases(
+    only: list[str] | None = None, slow: bool = False, spec: str = "dev_set.json"
+) -> dict[str, dict]:
     """Case name -> its settings, in the order they start (the slowest first)."""
-    spec = json.loads((HERE / "dev_set.json").read_text())
+    spec = {"injected": {}, "injected_slow": {}, **json.loads((HERE / spec).read_text())}
     out = {p["repo"].split("/")[1]: {"kind": "project", **p} for p in spec["projects"]}
     groups = [*([spec["injected_slow"]] if slow else []), spec["injected"]]
     for group in groups:
@@ -290,14 +292,14 @@ def read_run(run: Path) -> dict:
     }
 
 
-def run_case(name: str, out: Path, use_llm: bool) -> None:
+def run_case(name: str, out: Path, use_llm: bool, spec: str) -> None:
     """One case in this process (the parent gives each case its own)."""
     folder = out / name
     if (folder / "result.json").exists():
         return
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    case = cases(slow=True)[name]
+    case = cases(slow=True, spec=spec)[name]
     try:
         result = measure(name, case, folder, use_llm)
     except Exception as exc:
@@ -318,6 +320,7 @@ def run_all(args) -> int:
 
     def one(name: str) -> tuple[str, str]:
         cmd = [sys.executable, str(HERE / "bench.py"), "case", str(out), "--only", name]
+        cmd += ["--set", args.set]
         cmd += ["--no-llm"] if args.no_llm else []
         (out / f"{name}.log").parent.mkdir(exist_ok=True)
         with (out / f"{name}.log").open("w") as log:
@@ -330,7 +333,7 @@ def run_all(args) -> int:
         return name, "done" if code == 0 else f"failed ({code}), see {out}/{name}.log"
 
     with ThreadPoolExecutor(args.jobs) as pool:
-        for name, state in pool.map(one, cases(args.only, args.slow)):
+        for name, state in pool.map(one, cases(args.only, args.slow, args.set)):
             print(f"[{(time.time() - start) / 60:5.1f} min] {name}: {state}", flush=True)
     return report(args)
 
@@ -463,12 +466,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("baseline", nargs="?", default=str(HERE / "baseline.json"))
     parser.add_argument("--only", nargs="+", help="case names")
     parser.add_argument("--slow", action="store_true", help="add the three hour-long projects")
+    parser.add_argument(
+        "--set", default="dev_set.json", choices=["dev_set.json", "holdout_set.json"]
+    )
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--no-llm", action="store_true")
     parser.add_argument("--fresh", action="store_true", help="start with empty reply caches")
     args = parser.parse_args(argv)
     if args.what == "case":
-        run_case(args.only[0], Path(args.out), not args.no_llm)
+        run_case(args.only[0], Path(args.out), not args.no_llm, args.set)
         return 0
     return {"run": run_all, "report": report, "save": save, "compare": compare}[args.what](args)
 

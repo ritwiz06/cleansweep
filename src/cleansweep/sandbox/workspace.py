@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -107,6 +108,14 @@ def junit_statuses(xml_path: str | Path) -> dict[str, str]:
             "failure", "failed"
         )
     return out
+
+
+def printed_json(out: str) -> dict:
+    """The JSON object a script printed last; warnings on stderr may come after it."""
+    lines = [line for line in out.splitlines() if line.startswith("{")]
+    if not lines:
+        raise ValueError(f"no answer from the script: {out[-300:]}")
+    return json.loads(lines[-1])
 
 
 class Workspace:
