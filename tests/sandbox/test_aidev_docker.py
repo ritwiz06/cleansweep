@@ -5,6 +5,7 @@ import pytest
 
 needs_docker = pytest.mark.skipif(shutil.which("docker") is None, reason="docker not installed")
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+GIT += ["-c", "gc.auto=0"]  # no background work: its lock file comes and goes while .git is copied
 
 
 @pytest.mark.docker
@@ -225,3 +226,10 @@ def test_the_container_sees_every_delete_and_replace_at_once(tmp_path, sandbox_c
         assert ws.stale_retries == 0
     finally:
         ws.close()
+
+
+def test_a_warning_after_the_answer_of_a_script_is_not_the_answer(tmp_path, monkeypatch):
+    ws, *_ = _fake_workspace(tmp_path, monkeypatch)
+    out = '{"six": "hidden"}\n<stdin>:13: DeprecationWarning: Implicit None on return values\n'
+    monkeypatch.setattr(ws, "_exec", lambda cmd, timeout: (0, out))
+    assert ws.hide_packages(["six"]) == {"six": "hidden"}

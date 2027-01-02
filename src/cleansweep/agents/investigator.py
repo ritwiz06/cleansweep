@@ -85,6 +85,22 @@ def uncertain(rt, item: CleanupItem) -> str | None:
     return None
 
 
+def can_apply(item: CleanupItem, mode: str) -> bool:
+    """Whether an Investigator's "safe" can get the item applied: apply_verdict never moves a
+    suggestion up, except a duplicate or wrapper in thorough mode."""
+    if item.lane == "safe":
+        return item.action != "report_only"
+    rewrite = bool(item.keep_target or item.patch)
+    return mode == "thorough" and item.category in THOROUGH and rewrite
+
+
+def _goes_to_llm(rt, item: CleanupItem) -> bool:
+    mode = rt.acfg.get("investigate", "all")
+    if mode == "applicable":
+        return can_apply(item, rt.mode)
+    return mode == "all" or bool(uncertain(rt, item))
+
+
 def task_text(rt, item: CleanupItem, lessons: list[dict]) -> str:
     """What the Investigator is told about one candidate."""
     unit = item.unit
@@ -430,7 +446,8 @@ def _isolated(fn):
 def run(rt) -> None:
     """INVESTIGATE: a verdict for every candidate, up to `parallel_llm` Investigators at once.
     core.agents.investigate: all (every candidate the rules do not settle goes to an
-    Investigator), adaptive (only the uncertain ones; the rest by rules) or none (all by rules).
+    Investigator), applicable (only those its answer can get applied), adaptive (only the
+    uncertain ones) or none; the rules decide the rest.
     core.agents.investigate_batch: on asks about candidates with the same pattern together
     (agents/batching.py)."""
     from .batching import batch_on, investigate_batched
@@ -443,13 +460,13 @@ def run(rt) -> None:
         fixed = _fixed(item, rt.brief, rt.acfg.get("format_policy", "enforced"), rt.ws.path)
         if fixed is not None:
             rt.verdicts[item.item_id] = fixed
-        elif use_llm and (mode == "all" or uncertain(rt, item)):
+        elif use_llm and _goes_to_llm(rt, item):
             asked.append((n, item))
         else:
             ruled.append((n, item))
-    if use_llm and mode == "adaptive":
+    if use_llm and mode in ("adaptive", "applicable"):
         text = f"{len(asked)} of {len(asked) + len(ruled)} candidates go to the Investigators"
-        rt.log.emit("decision", agent=NAME, payload={"rule": "adaptive", "text": text})
+        rt.log.emit("decision", agent=NAME, payload={"rule": mode, "text": text})
     by_llm, by_rules = _isolated(investigate_llm), _isolated(investigate_rules)
     if asked and batch_on(rt.acfg):
         investigate_batched(rt, asked, by_llm)

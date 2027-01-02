@@ -102,6 +102,12 @@ def test_totals_and_unknown_case():
         bench.cases(["no-such-case"])
 
 
+def test_the_holdout_projects_are_used_only_when_asked_for():
+    holdout = bench.cases(spec="holdout_set.json")
+    assert len(holdout) == 10 and all(c["kind"] == "project" for c in holdout.values())
+    assert not set(holdout) & set(bench.cases(slow=True))
+
+
 def test_a_tree_without_the_plants_of_its_key_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(bench, "DATA", tmp_path)
     raw = tmp_path / "results/raw/inject/toy-s1"

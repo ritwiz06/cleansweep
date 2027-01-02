@@ -23,6 +23,16 @@ def test_an_agent_budget_stops_at_its_limit():
     assert budget.summary()["steps"] == 2
 
 
+def test_the_investigators_leave_calls_for_the_probes():
+    run = RunBudget(llm_calls=10, investigator_share=0.7)
+    for _ in range(7):
+        run.take_llm_call("investigator#1")
+    with pytest.raises(BudgetExhausted, match="Investigators' share"):
+        run.take_llm_call("investigator#2")
+    run.take_llm_call("validator")
+    assert run.used_llm == 8
+
+
 def test_the_run_budget_counts_llm_calls():
     run = RunBudget(llm_calls=1)
     run.take_llm_call()

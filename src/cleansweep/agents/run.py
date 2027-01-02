@@ -232,6 +232,8 @@ def clean_project(
     cfg = clean_config(cfg, out_dir)
     agents = cfg["core"].setdefault("agents", {})
     agents["no_tests"] = agents.get("no_tests") or "probes"
+    agents["investigate"] = agents.get("investigate") or "applicable"
+    agents["investigator_share"] = agents.get("investigator_share") or 0.7
     agents["cached_requests"] = agents.get("cached_requests") or "free"
     agents["notebooks"] = agents.get("notebooks") or "hold"
     if exclude:

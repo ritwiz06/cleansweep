@@ -5,7 +5,6 @@ import difflib
 import re
 from pathlib import Path
 
-from cleansweep.analysis.graph import module_name
 from cleansweep.core.models import CodeUnit
 
 
@@ -47,12 +46,14 @@ def duplicate_patch(repo_dir: str, graph, dup: CodeUnit, keep: CodeUnit, node) -
     keep_name = keep.name.split(".")[-1]
     if "." in dup.name or "." in keep.name:
         return None  # methods need a receiver; leave them to a human
-    keep_mod = module_name(keep.path)
+    keep_mod = graph.import_name(keep.path)
     bound = mod.aliases.get(keep_name)
     if keep_name in mod.defs and keep.path != dup.path:
         return None
-    if bound is not None and bound != ("name", keep_mod, keep_name):
-        return None
+    if bound is not None:
+        source = graph.by_name.get(bound[1]) if bound[0] == "name" else None
+        if source is None or source.path != keep.path or bound[2] != keep_name:
+            return None
     text, lines = _read(repo_dir, dup.path)
     tree = ast.parse(text)
     start = min([node.lineno, *(d.lineno for d in node.decorator_list)])

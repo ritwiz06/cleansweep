@@ -42,7 +42,10 @@ def baseline(rt) -> None:
     if rt.ws.test_command.get("runner") == "none":
         runs = 0  # nothing to run: the baseline records no tests
     results, statuses = [], []
+    slow = float(rt.acfg.get("full_suite_max_s", 120))
     for n in range(runs):
+        if n == 2 and results[0].duration_s > slow:
+            break  # two runs of a slow suite are enough; the time is better spent on the edits
         rt.log.emit("tool_call", agent=NAME, payload={"tool": "run_tests", "args": {"run": n + 1}})
         result, status = _run(rt)
         results.append(result)
@@ -67,7 +70,7 @@ def baseline(rt) -> None:
         reason = "no test passes"  # every test fails or flakes: none can show a change
     rt.baseline = {
         "ok": reason is None,  # no test gave a result: nothing can be verified
-        "runs": runs,
+        "runs": len(results),
         "passed": len(stable),
         "failed": len(failing),
         "errors": min((r.errors for r in results), default=0),
@@ -88,13 +91,47 @@ def baseline(rt) -> None:
     rt.log.v1("baseline", {"test_runs": rt.ws.test_runs})
 
 
-def _module_file_exists(root: Path, test_id: str) -> bool:
-    module = test_id.split("::", 1)[0]
-    parts = module.split(".")
+def _module_file(root: Path, test_id: str) -> str | None:
+    """The file a test id is from (pkg.test_mod.TestClass::test_x), if it exists."""
+    parts = test_id.split("::", 1)[0].split(".")
     for n in range(len(parts), 0, -1):
-        if (root / Path(*parts[:n])).with_suffix(".py").exists():
-            return True
-    return False
+        file = Path(*parts[:n]).with_suffix(".py")
+        if (root / file).exists():
+            return file.as_posix()
+    return None
+
+
+def _module_file_exists(root: Path, test_id: str) -> bool:
+    return _module_file(root, test_id) is not None
+
+
+def packages_to_undo(rt) -> int:
+    """After a worse final suite: how many kept packages, from the last one, to undo. First only
+    the last one. If the suite is still worse, a binary search runs the files of the tests that
+    broke; 1 again when those files alone do not show the problem."""
+    kept = [p for p in rt.packages if p.status in ("kept", "repaired") and p.commit]
+    broken = rt.broken_tests
+    files = {_module_file(Path(rt.ws.path), t) for t in broken}
+    first = not any(p.status == "reverted" for p in rt.packages)
+    if first or len(kept) < 3 or not files or None in files:
+        return 1
+
+    def bad(n: int) -> bool:
+        """Whether the tests that broke still fail with the first n packages applied."""
+        rt.ws.rollback(kept[n - 1].commit if n else kept[0].parent)
+        statuses = _run(rt, sorted(files))[1]
+        return any(statuses.get(t) != "passed" for t in broken)
+
+    try:
+        if not bad(len(kept)) or bad(0):
+            return 1
+        good, worse = 0, len(kept)
+        while worse - good > 1:
+            middle = (good + worse) // 2
+            good, worse = (good, middle) if bad(middle) else (middle, worse)
+        return len(kept) - good
+    finally:
+        rt.ws.rollback(kept[-1].commit)
 
 
 def compare(rt, result, statuses: dict[str, str]) -> tuple[list[str], list[str]]:
@@ -188,6 +225,7 @@ def final_check(rt) -> bool:
         return True
     result, statuses = _run(rt)
     new, removed = compare(rt, result, statuses)
+    rt.broken_tests = new
     passed = sum(s == "passed" for s in statuses.values())
     rt.final = {
         "ok": not new,

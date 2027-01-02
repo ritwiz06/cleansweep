@@ -11,7 +11,6 @@ from pathlib import Path
 
 import jsonschema
 
-from cleansweep.analysis.graph import module_name
 from cleansweep.core.models import EditResult
 from cleansweep.guard import apply_edit
 from cleansweep.guard.difftest import defs, segment
@@ -70,7 +69,7 @@ def _rewrite_task(rt, item, text: str) -> str | None:
         return None
     return (
         f"File {item.unit.path}:\n```python\n{text}\n```\n"
-        f"The kept copy, `{keep_name}` in {keep_path} (module {module_name(keep_path)}):\n"
+        f"The kept copy, `{keep_name}` in {keep_path} (module {rt.graph.import_name(keep_path)}):\n"
         f"```python\n{segment(keep_text, node)}\n```\n"
         f"Remove the duplicate `{item.unit.name}` from {item.unit.path} and make its uses in this "
         f"file use the kept copy instead. Evidence: {'; '.join(item.evidence[:4])}"
@@ -202,23 +201,14 @@ def message(rt, pkg) -> str:
 
 
 def revert_last(rt) -> bool:
-    """Undo the latest kept package in the workspace and rebuild the delivery branch without
-    it. False when no kept package is left."""
+    """Take the workspace and the delivery branch back to just before the latest kept package.
+    False when no kept package is left."""
     kept = [p for p in rt.packages if p.status in ("kept", "repaired") and p.commit]
     if not kept:
         return False
     pkg = kept[-1]
-    patch = _git(rt.ws, "diff", "--binary", pkg.parent, pkg.commit)
-    if patch:
-        subprocess.run(
-            ["git", *GIT_ID, "apply", "-R", "--whitespace=nowarn", "-"],
-            cwd=rt.ws.path,
-            input=patch + "\n",
-            text=True,
-            capture_output=True,
-            check=True,
-        )
-    rt.ws.checkpoint(f"revert {pkg.package_id}")
+    rt.ws.rollback(pkg.parent)  # the tree as it was before this package's commit
+    rt.delivery_tip = pkg.parent if pkg.parent != rt.ws.base else None
     pkg.status = "reverted"
     for iid in pkg.applied:
         rt.results[iid] = EditResult(
@@ -227,39 +217,5 @@ def revert_last(rt) -> bool:
             diff=rt.item_diffs.get(iid, ""),
             notes="reverted in FINAL VERIFY: the full suite was worse than the baseline",
         )
-    rebuild_chain(rt)
     rt.log.emit("decision", agent=NAME, payload={"revert": pkg.package_id})
     return True
-
-
-def rebuild_chain(rt) -> None:
-    """Recreate the delivery commits for the packages still kept, in order, on the base."""
-    index = rt.out / "delivery.index"
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    env["GIT_INDEX_FILE"] = str(index)
-
-    def git(*args: str, stdin: str | None = None) -> str:
-        return subprocess.run(
-            ["git", *GIT_ID, *args],
-            cwd=rt.ws.path,
-            input=stdin,
-            capture_output=True,
-            text=True,
-            env=env,
-            check=True,
-        ).stdout.strip()
-
-    git("read-tree", rt.ws.base)
-    tip = rt.ws.base
-    for pkg in rt.packages:
-        if pkg.status not in ("kept", "repaired") or not pkg.commit:
-            continue
-        diff = git("diff", "--binary", pkg.parent, pkg.commit)
-        if diff:
-            git("apply", "--cached", "--binary", "-", stdin=diff + "\n")
-        tree = git("write-tree")
-        pkg.parent = tip
-        pkg.commit = git("commit-tree", tree, "-p", tip, "-F", "-", stdin=message(rt, pkg))
-        tip = pkg.commit
-    index.unlink(missing_ok=True)
-    rt.delivery_tip = tip if tip != rt.ws.base else None

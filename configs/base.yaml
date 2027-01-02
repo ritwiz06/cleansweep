@@ -39,13 +39,16 @@ core:
     manager: llm           # llm: the Manager also asks the LLM at each phase boundary (hard rules win) | rules
     manager_budget: {llm_calls: 12}  # the LLM-guided Manager's decisions; the run budget caps time
     ablation: null         # no_research | broadcast | inline_artifacts | no_lessons | no_coverage | single_agent
-    investigate: all       # all | adaptive: only uncertain candidates go to an Investigator, the rest by rules | none
+    investigate: null      # which candidates go to an Investigator; the rules decide the rest. all (experiments'
+                           # default) | applicable (clean's default): those its answer can get applied
+                           # | adaptive: the uncertain ones | none
     investigate_batch: off # on: candidates with the same pattern share one Investigator request (at most 5),
                            # and a suggest/drop verdict is reused for an identical pattern | off
     cached_requests: null  # counted (experiments' default) | free (clean's default): a reply from the
                            # cache does not use the run's LLM budget
     parallel_llm: 3        # LLM requests at once (Investigators)
-    baseline_runs: 3       # test runs for the baseline (flaky tests are those that change)
+    baseline_runs: 3       # test runs for the baseline (flaky tests are those that change); two when
+                           # the suite takes longer than full_suite_max_s
     related_first_s: 20    # run related tests before the full suite when the suite takes longer
     full_suite_max_s: 120  # slower suites: related tests per package, the full suite in FINAL VERIFY
     install: auto          # auto: install the project into .cs_venv when it has packaging files | off
@@ -63,6 +66,8 @@ core:
       test_runs: 120
     explorer: {steps: 6, llm_calls: 4, seconds: 300}
     auditor: {steps: 6, llm_calls: 2, seconds: 300}
+    investigator_share: null # share of the run's LLM calls the Investigators may use; the rest is for the
+                           # plan, the probes and the report. clean's default is 0.7 | null: no limit
     investigator: {steps: 6, llm_calls: 6, seconds: 600}
     planner: {steps: 8, llm_calls: 3, seconds: 300}
     engineer: {steps: 8, llm_calls: 2, seconds: 300}

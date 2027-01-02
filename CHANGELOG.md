@@ -10,7 +10,11 @@ A public repository; no result changes.
 - An endpoint that refuses the "reasoning off" option gets the request without it.
 - `scripts/tools/check_model.py` checks whether a model can drive the agents; `docs/llm_setup.md` has
   the models measured so far.
+- `cleansweep --help` lists `clean`, `watch` and `studio`; the experiments' `sweep`, `plan` and
+  `show` are under `cleansweep research`. Their old names still work.
 - `pyproject.toml` lists the dependencies, and a wheel now carries what it reads, Studio included.
+- The package is named `cleansweep-agents`, since PyPI's `cleansweep` is another project. The import
+  and the command are still `cleansweep`. Nothing is published yet.
 - The Docker image now has the dead-code, dependency and security detectors. It lacked them, so a
   cleanup inside it found less.
 - A shorter README, with the earlier one in `docs/details.md`; the course team's working documents

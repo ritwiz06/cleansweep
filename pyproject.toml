@@ -3,7 +3,8 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "cleansweep"
+# "cleansweep" is taken on PyPI; the import and the command are still `cleansweep`
+name = "cleansweep-agents"
 version = "3.0.3"
 description = "An agent team that removes leftover code from Python projects and checks every edit"
 readme = "README.md"
@@ -22,6 +23,7 @@ dependencies = [
     "openai>=1.40",
     "pyyaml>=6.0",
     "python-dotenv>=1.0",
+    "packaging>=23",
     "pytest>=8.0",
     "coverage>=7.4",
     "ruff>=0.6",

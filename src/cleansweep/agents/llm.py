@@ -72,7 +72,7 @@ class AgentLLM:
             budget.charge_llm()
         clean = self._clean(messages)
         if not self._is_free(method, clean, temperature, seed, extra_body):
-            self.run_budget.take_llm_call()
+            self.run_budget.take_llm_call(agent)
         with self._lock:
             self.n += 1
             n = self.n

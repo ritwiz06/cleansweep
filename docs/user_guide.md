@@ -70,7 +70,7 @@ suggestions, and the result says "not verified by tests". No test runs a noteboo
 whatever a notebook's code uses (a function, a file, a dependency) stays a suggestion.
 
 **Where the project's code runs.** Installing a project and running its tests runs its code.
-`--sandbox docker` runs all of it (the install, the tests, the probes) in a `python:3.11`
+`--sandbox docker` runs all of it (the install, the tests, the probes) in a Python
 container: the workspace copy is mounted there, the project is installed with the network on,
 and the network is cut before any of its code runs; CleanSweep's own analysis stays on your
 machine and only reads files. `--sandbox none` runs it on your machine, in a virtual
@@ -366,9 +366,9 @@ Studio replaced the Streamlit dashboard in Phase 2; git history keeps the dashbo
 The Phase 1 pipeline (`method=cleansweep`) is still there for the experiments and the demo:
 
 ```bash
-cleansweep plan  --target path/to/project          # the plan, nothing applied, no LLM
-cleansweep sweep --target path/to/project --out results/raw/quickstart/report.json --hidden
-cleansweep show  results/raw/quickstart/report.json
+cleansweep research plan  --target path/to/project          # the plan, nothing applied, no LLM
+cleansweep research sweep --target path/to/project --out results/raw/quickstart/report.json --hidden
+cleansweep research show  results/raw/quickstart/report.json
 ```
 
 [architecture.md](architecture.md) describes it, and Studio's Saved reports screen shows any
