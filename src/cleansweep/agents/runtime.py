@@ -133,6 +133,7 @@ class Runtime:
         self.resumable = False  # `clean`: save a checkpoint at each safe point
         self.saved_at: tuple | None = None
         self.approved: bool | None = None
+        self.broken_tests: list[str] = []  # by the latest final suite
         self.reverting = False  # FINAL VERIFY found the suite worse: undo packages from the end
         self.final: dict | None = None
         self.delivery_tip: str | None = None
