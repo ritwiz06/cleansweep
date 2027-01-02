@@ -51,7 +51,7 @@ the Guard never sees on the base and on the final diff, in a fresh workspace.
 |---|---|
 | compile | a changed file no longer compiles or imports |
 | tests | a test fails that passed at baseline (the baseline runs once when the Guard starts) |
-| dependency | a removed package is needed: the tests are rerun with it uninstalled, unless another installed package still requires it. Workspaces that can't uninstall mark the removal "checked statically only" |
+| dependency | a removed package is needed: the tests are rerun with it uninstalled, unless another installed package still requires it. A local run hides it in its own venv. A run without one (nothing to install, or SWE-bench) marks the removal "checked statically only" |
 | AST | a formatting-only batch changes the syntax tree |
 | probes | differential probes find a difference: LLM-written calls to the changed functions, run before and after the edit on the same inputs |
 
@@ -201,6 +201,6 @@ The experiment scripts in `scripts/` are described in `docs/experiments.md`.
 - Duplicate finding compares all pairs, which is fine for one agent's changes and slow for a
   whole large repository.
 - The Scheduler replay uses the static detectors at sampled commits and estimates test runs.
-- Dependency removals are verified by uninstalling only in AIDev containers; elsewhere they
-  are "checked statically only".
+- Dependency removals are verified with the package gone in containers and in a local run's own
+  venv; elsewhere they are "checked statically only".
 - Format edits follow ruff's settings, not those of other formatters.
