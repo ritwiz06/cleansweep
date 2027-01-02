@@ -1,6 +1,7 @@
 import pytest
 
 from cleansweep.reviewer import run_detectors
+from cleansweep.reviewer.detectors import detect_unused_imports
 
 
 def test_planted_items_found(toy_repo, toy_expected):
@@ -181,3 +182,12 @@ def test_formatting_follows_the_project_line_length(tmp_path):
     assert [i.unit.path for i in detect_formatting(str(tmp_path))] == ["mod.py"]
     (tmp_path / "pyproject.toml").write_text("[tool.ruff]\nline-length = 100\n")
     assert detect_formatting(str(tmp_path)) == []
+
+
+def test_imports_that_test_for_a_module_or_act_by_themselves_are_suggestions(tmp_path):
+    (tmp_path / "m.py").write_text(
+        "import os\nimport readline\n\n"
+        "try:\n    import orjson\n    FAST = True\nexcept Exception:\n    FAST = False\n"
+    )
+    lanes = {i.unit.name: i.lane for i in detect_unused_imports(str(tmp_path))}
+    assert lanes == {"os": "safe", "readline": "suggest", "orjson": "suggest"}

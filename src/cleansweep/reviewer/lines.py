@@ -27,6 +27,7 @@ TODO = re.compile(r"#\s*(TODO|FIXME|XXX|HACK)\b", re.IGNORECASE)
 CODE_HINT = re.compile(
     r"(=|\(|\)|:\s*$|^\s*(import|from|return|def|class|for|while|if|elif|else|try|except|raise|print)\b)"
 )
+OLD_CODE = re.compile(r"\b(old|previous|legacy|disabled|unused|no longer)\b", re.I)
 SKIP_COMMENT = re.compile(
     r"^#\s*(!|-\*-|type:|noqa|pragma|pylint|fmt:|isort|mypy|ruff)", re.IGNORECASE
 )
@@ -359,6 +360,8 @@ def _parses_as_code(block: list[str]) -> bool:
             tree = ast.parse(source)
         except SyntaxError:
             continue
+        if all(isinstance(n, ast.Expr) and isinstance(n.value, ast.Tuple) for n in tree.body):
+            return False  # "(table, column)" describes a value
         # a lone name or constant is a word, not code
         return any(isinstance(n, CODE_NODES) for n in ast.walk(tree))
     return False
@@ -396,6 +399,12 @@ def metadata_lines(lines: list[str]) -> set[int]:
     return out
 
 
+def _sphinx_conf(path: str) -> bool:
+    """Sphinx's conf.py: its commented lines list the settings a project can turn on."""
+    parts = path.split("/")
+    return parts[-1] == "conf.py" and any(p in ("doc", "docs") for p in parts)
+
+
 def detect_commented_code(repo_dir: str, paths: list[str] | None = None) -> list[CleanupItem]:
     """Runs of comment lines that parse as Python statements (prose around them stays)."""
     items = []
@@ -423,12 +432,15 @@ def detect_commented_code(repo_dir: str, paths: list[str] | None = None) -> list
             for a, b in code_runs([c[2] for c in block]):
                 start, end = block[a][0], block[b - 1][0]
                 new = lines[: start - 1] + lines[end:]
-                why = f"{end - start + 1} lines of commented-out code."
+                why, lane = f"{end - start + 1} lines of commented-out code.", "safe"
+                explained = a and not OLD_CODE.search(block[a - 1][2])
+                if explained or _sphinx_conf(path):
+                    why, lane = f"{why} It may be an example or a setting to turn on.", "suggest"
                 patch = _unified(path, lines, new)
                 evidence = [f"comment lines {start}-{end} parse as Python"]
                 items.append(
                     _item(
-                        path, start, end, "commented_code", "safe", why, patch, evidence, "tokenize"
+                        path, start, end, "commented_code", lane, why, patch, evidence, "tokenize"
                     )
                 )
     return items

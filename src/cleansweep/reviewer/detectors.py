@@ -397,6 +397,7 @@ def detect_unused_imports(repo_dir: str, paths: list[str] | None = None) -> list
     if out is None or not out[1].strip():
         return []
     items = []
+    guarded: dict[str, set[int]] = {}
     root = Path(repo_dir).resolve()
     for r in json.loads(out[1]):
         path = Path(r["filename"]).resolve().relative_to(root).as_posix()
@@ -408,18 +409,42 @@ def detect_unused_imports(repo_dir: str, paths: list[str] | None = None) -> list
         name = m.group(1)
         row = r["location"]["row"]
         unit = CodeUnit(path, "import", name, row, r["end_location"]["row"])
+        lane, why = "safe", f"The import of {name} in {path} is never used."
+        if row in guarded.setdefault(path, _guarded_lines(root / path)):
+            lane, why = "suggest", f"{path} imports {name} only to check that it is installed."
+        elif name in IMPORTED_FOR_EFFECT:
+            lane, why = "suggest", f"Importing {name} changes how other code behaves."
         items.append(
             make_item(
                 unit,
                 "unused_import",
                 "remove_import",
-                "safe",
-                f"The import of {name} in {path} is never used.",
+                lane,
+                why,
                 [f"ruff F401 at line {row}"],
                 ["ruff"],
             )
         )
     return items
+
+
+def _guarded_lines(path: Path) -> set[int]:
+    """Lines of try bodies that have an except: an import there tests whether a module exists."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return set()
+    return {
+        line
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Try) and node.handlers
+        for child in node.body
+        for line in range(child.lineno, child.end_lineno + 1)
+    }
+
+
+# imports that do something by themselves: 3D plots in old Matplotlib, line editing in input()
+IMPORTED_FOR_EFFECT = {"mpl_toolkits.mplot3d.Axes3D", "mpl_toolkits.mplot3d", "readline"}
 
 
 def detect_unused_dependencies(repo_dir: str) -> list[CleanupItem]:

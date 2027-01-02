@@ -16,6 +16,8 @@ from cleansweep.reviewer.lines import run_line_detectors
 from cleansweep.reviewer.planner import review_scope
 
 NAME = "auditor"
+TEST_DATA = {"fixtures", "fixture", "data", "testdata", "test_data", "samples", "golden"}
+TEXT_SUFFIXES = {".py", ".md", ".rst", ".txt", ".toml", ".cfg", ".ini", ".yml", ".yaml", ".sh"}
 NOTEBOOK_SKIP = {".git", ".ipynb_checkpoints", ".venv", "venv", "node_modules"}
 
 
@@ -31,6 +33,7 @@ def run(rt) -> None:
         "tool_result", agent=NAME, payload={"tool": "run_detectors", "result": dict(counts)}
     )
     items += line_items(rt)
+    hold_test_data(items)
     for item in items:
         prior = rt.kb.prior(item.category)
         if prior:
@@ -55,6 +58,7 @@ def detector_items(rt) -> list:
     duplicates on units something reaches by name go to the suggest lane."""
     plan = build_plan(rt.ws, rt.graph, llm=None, use_llm=False, cfg=rt.cfg)
     items = keep_dynamic_refs(plan.items, rt.graph, _settings(rt.cfg)["dynamic_refs"])
+    hold_mentioned_files(Path(rt.ws.path), items)
     return sorted(items, key=lambda i: (i.lane != "safe", CATEGORIES.index(i.category), i.unit.key))
 
 
@@ -84,6 +88,41 @@ def line_items(rt, agent: str = f"{NAME}#lines") -> list:
         payload={"tool": "run_line_detectors", "result": dict(Counter(i.category for i in items))},
     )
     return items
+
+
+def is_test_data(path: str) -> bool:
+    """A file tests read as data: its flaws may be what the test is about."""
+    folders = path.split("/")[:-1]
+    under = next((i for i, f in enumerate(folders) if f in ("test", "tests")), None)
+    return under is not None and bool(TEST_DATA & set(folders[under + 1 :]))
+
+
+def hold_test_data(items: list) -> None:
+    """Edits to test data stay suggestions."""
+    for item in items:
+        if item.lane == "safe" and is_test_data(item.unit.path):
+            item.lane = "suggest"
+            item.reason += " Held: it is test data, and its flaws may be what the test is about."
+
+
+def hold_mentioned_files(root: Path, items: list) -> None:
+    """A file that looks left over by its name stays a suggestion when something names it: a
+    script can be documented, or run by hand, without being imported."""
+    wanted = {i.unit.path: i for i in items if i.category == "leftover_file" and i.lane == "safe"}
+    if not wanted:
+        return
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root)
+        if NOTEBOOK_SKIP & set(rel.parts) or not path.is_file():
+            continue
+        if path.suffix not in TEXT_SUFFIXES and path.name not in ("Makefile", "Dockerfile"):
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for target, item in wanted.items():
+            named = rf"(?<![\w-]){re.escape(Path(target).stem)}(?![\w-])"
+            if item.lane == "safe" and rel.as_posix() != target and re.search(named, text):
+                item.lane = "suggest"
+                item.reason += f" Held: {rel.as_posix()} names it."
 
 
 def notebook_names(root: Path) -> dict[str, str]:

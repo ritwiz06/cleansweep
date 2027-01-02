@@ -38,6 +38,10 @@ OUT_OF_SCOPE = (
     "The project's formatter check runs only on {scope}, not on {path}, so reformatting it is "
     "only suggested."
 )
+OTHER_FORMATTER = (
+    "The project formats with Black and CleanSweep with Ruff, which differ in places, so "
+    "reformatting is only suggested; running black does it."
+)
 NO_FORMATTER = (
     "The project doesn't enforce a formatter (no ruff format or black in its CI config or "
     ".pre-commit-config.yaml), so reformatting is only suggested."
@@ -370,14 +374,17 @@ def _fixed(
         scope = brief.get("formatter_paths")
         enforced = policy == "always" or brief.get("formatter")
         covered = policy == "always" or _covered(item.unit.path, scope)
+        black = policy != "always" and str(brief.get("formatter") or "").startswith("black")
         reason = FORMAT_REASON
         if not enforced:
             reason = NO_FORMATTER
+        elif black:
+            reason = OTHER_FORMATTER
         elif not covered:
             reason = OUT_OF_SCOPE.format(path=item.unit.path, scope=", ".join(scope or []))
         return {
             "item_id": item.item_id,
-            "decision": "safe" if enforced and covered else "suggest",
+            "decision": "safe" if enforced and covered and not black else "suggest",
             "reason": reason,
             "evidence": [],
             "stop": "rule",

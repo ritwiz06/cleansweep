@@ -449,7 +449,7 @@ def test_formatting_is_safe_only_where_a_formatter_is_enforced():
 
     cases = [
         ({"formatter": None}, "enforced", "suggest"),
-        ({"formatter": "black (.pre-commit-config.yaml)"}, "enforced", "safe"),
+        ({"formatter": "ruff format (.pre-commit-config.yaml)"}, "enforced", "safe"),
         ({"formatter": None}, "always", "safe"),
     ]
     for brief, policy, lane in cases:
@@ -582,3 +582,37 @@ def test_thorough_rewrite_comes_from_exact_edits_in_one_file(rt):
     missing = [{"old": "def nowhere():", "new": ""}]
     bad = ScriptedLLM([("Remove the duplicate `fmt`", json.dumps({"edits": missing}))])
     assert engineer.llm_rewrite(_llm_rt(rt, bad), item, rt.budget("engineer")) == ""
+
+
+def test_a_project_that_formats_with_black_gets_formatting_as_a_suggestion():
+    from cleansweep.agents.investigator import _fixed
+    from cleansweep.core.models import CleanupItem, CodeUnit
+
+    item = CleanupItem("f", CodeUnit("a.py", "file"), "format", "format", "safe", "r")
+    assert _fixed(item, {"formatter": "ruff format (ci.yml)"})["decision"] == "safe"
+    verdict = _fixed(item, {"formatter": "black (ci.yml)"})
+    assert verdict["decision"] == "suggest" and "Black" in verdict["reason"]
+    assert _fixed(item, {"formatter": "black (ci.yml)"}, "always")["decision"] == "safe"
+
+
+def test_test_data_and_files_something_names_stay_suggestions(tmp_path):
+    from cleansweep.core.models import CleanupItem, CodeUnit
+
+    def item(path, category="unused_import"):
+        return CleanupItem(path, CodeUnit(path, "file"), category, "x", "safe", "why")
+
+    paths = [
+        "tests/fixtures/shop/cart.py",
+        "tests/test_cart.py",
+        "data/load.py",
+        "tests/a/data/x.py",
+    ]
+    items = [item(p) for p in paths]
+    auditor.hold_test_data(items)
+    assert [i.lane for i in items] == ["suggest", "safe", "safe", "suggest"]
+    for name in ("load_v2.py", "scratch_a.py"):
+        (tmp_path / name).write_text("import load_v2_extra\n")
+    (tmp_path / "GUIDE.md").write_text("Run `python load_v2.py` once a year.\n")
+    files = [item("load_v2.py", "leftover_file"), item("scratch_a.py", "leftover_file")]
+    auditor.hold_mentioned_files(tmp_path, files)
+    assert [i.lane for i in files] == ["suggest", "safe"] and "GUIDE.md" in files[0].reason
