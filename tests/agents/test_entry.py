@@ -124,3 +124,16 @@ def test_clean_says_which_sandbox_it_uses(mini, capsys, monkeypatch):
     assert "--untrusted needs the docker sandbox" in capsys.readouterr().err
     assert main(["clean", str(mini), "--untrusted", "--sandbox", "docker"]) == 0
     assert "Sandbox: docker (--untrusted)" in capsys.readouterr().out
+
+
+def test_progress_reports_long_phases_and_hides_splits(capsys):
+    from cleansweep.cli import VERDICTS_PER_LINE, _Progress
+
+    show = _Progress()
+    decided = {"kind": "decision", "phase": "INVESTIGATE", "agent": "i", "payload": {"stop": "x"}}
+    for _ in range(VERDICTS_PER_LINE):
+        show(decided)
+    split = {"rule": "package_done", "text": "P1 split in half", "status": "split"}
+    show({"kind": "decision", "phase": "EXECUTE", "agent": "m", "payload": split})
+    err = capsys.readouterr().err
+    assert f"{VERDICTS_PER_LINE} candidates decided" in err and "split" not in err

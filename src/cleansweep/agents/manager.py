@@ -112,10 +112,18 @@ def finish_package(rt, pkg) -> None:
     _decide(
         rt,
         "package_done",
-        f"{pkg.package_id} {label.get(pkg.status, pkg.status)}",
+        f"{pkg.package_id} {label.get(pkg.status, pkg.status)}{_why(pkg)}",
         package=pkg.package_id,
         status=pkg.status,
     )
+
+
+def _why(pkg) -> str:
+    """Which check a rolled back package failed, for the progress line."""
+    if pkg.status != "rolled_back" or not pkg.failure:
+        return ""
+    log = (pkg.failure.get("log") or "").strip().splitlines()
+    return f": {pkg.failure.get('stage')} check: {log[0][:160]}" if log else ""
 
 
 def _undecided(rt) -> list[str]:
