@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -135,6 +136,14 @@ def own_cache(folder: str | Path) -> list[str]:
     """pytest options that keep its cache in a new folder, out of the project. Turning the cache
     plugin off instead breaks projects that set cache_dir or pass --lf or --ff."""
     return ["-o", f"cache_dir={folder}/cs_pytest_{uuid.uuid4().hex[:8]}"]
+
+
+def printed_json(out: str) -> dict:
+    """The JSON object a script printed last; warnings on stderr may come after it."""
+    lines = [line for line in out.splitlines() if line.startswith("{")]
+    if not lines:
+        raise ValueError(f"no answer from the script: {out[-300:]}")
+    return json.loads(lines[-1])
 
 
 class Workspace:

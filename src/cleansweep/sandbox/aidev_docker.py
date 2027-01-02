@@ -29,7 +29,14 @@ from pathlib import Path
 from cleansweep.core.models import RunResult
 
 from .local import WS_EXCLUDE, default_work_dir
-from .workspace import GIT_ID, Workspace, junit_statuses, own_cache, parse_junit
+from .workspace import (
+    GIT_ID,
+    Workspace,
+    junit_statuses,
+    own_cache,
+    parse_junit,
+    printed_json,
+)
 
 IMAGE = "python:3.11"
 MOUNT = "/repo"
@@ -303,7 +310,7 @@ class AidevWorkspace(Workspace):
         code, out = self._exec(cmd, 120)
         if code != 0:
             raise RuntimeError(f"could not hide {names}: {out[-300:]}")
-        return json.loads(out.strip().splitlines()[-1])
+        return printed_json(out)
 
     def restore_packages(self) -> None:
         self._exec(f"python - <<'CS_EOF'\n{RESTORE_PY}\nCS_EOF", 120)
