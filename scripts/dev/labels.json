@@ -20,9 +20,12 @@
   ]
  },
  "ai-goofish-monitor": {
+  "requirements.txt::Pillow::unused_dependency": [
+   "ok"
+  ],
   "requirements.txt::coverage::unused_dependency": [
-   "wrong_reading",
-   "tests/README.md runs it as a command"
+   "wrong_confirmed",
+   "`coverage run`, the command in tests/README.md, is not installed"
   ],
   "requirements.txt::jinja2::unused_dependency": [
    "ok"
@@ -82,6 +85,9 @@
    "ok"
   ],
   "src/infrastructure/config/env_manager.py::EnvManager.delete_keys::dead_code": [
+   "ok"
+  ],
+  "src/infrastructure/config/env_manager.py::EnvManager.set_value::dead_code": [
    "ok"
   ],
   "src/infrastructure/external/ai_client.py::datetime.datetime::unused_import": [
@@ -209,8 +215,8 @@
    "ok"
   ],
   "hc/api/admin.py::ErrorFilter.lookups::dead_code": [
-   "wrong_reading",
-   "the Django admin calls it"
+   "wrong_confirmed",
+   "the admin's notification list gives a server error"
   ],
   "hc/api/admin.py::KindListFilter.lookups::dead_code": [
    "wrong_reading",
@@ -233,8 +239,8 @@
    "Django's admin calls lookups() on a SimpleListFilter"
   ],
   "hc/api/forms.py::TimestampField.to_python::dead_code": [
-   "wrong_reading",
-   "Django form fields call it"
+   "wrong_confirmed",
+   "the flips API gives a server error for a valid start time"
   ],
   "hc/api/management/commands/sendreports.py::django.db.models.Q::unused_import": [
    "ok"
@@ -255,8 +261,8 @@
    "ok"
   ],
   "hc/integrations/webhook/forms.py::HeadersField.to_python::dead_code": [
-   "wrong_reading",
-   "Django form fields call it"
+   "wrong_confirmed",
+   "adding a webhook with headers fails"
   ],
   "hc/lib/s3.py::L114-114::debug_leftover": [
    "ok"
@@ -266,8 +272,8 @@
    "the statsd base class calls _send() for every metric"
   ],
   "hc/lib/statsd.py::NoopClient.pipeline::dead_code": [
-   "wrong_reading",
-   "stands in for the real client, which has it"
+   "wrong_confirmed",
+   "pipeline() raises NotImplementedError when no statsd server is set"
   ],
   "hc/logs/tests/test_sendlogs.py::datetime.timedelta::unused_import": [
    "ok"
@@ -276,16 +282,16 @@
    "ok"
   ],
   "requirements.txt::PyJWT::unused_dependency": [
-   "wrong_reading",
-   "imported as jwt"
+   "wrong_confirmed",
+   "imported as jwt: no page opens in a fresh install"
   ],
   "requirements.txt::django-compressor::unused_dependency": [
-   "wrong_reading",
-   "named in INSTALLED_APPS as compressor"
+   "wrong_confirmed",
+   "named in INSTALLED_APPS as compressor: a fresh install does not start"
   ],
   "requirements.txt::psycopg::unused_dependency": [
-   "wrong_reading",
-   "Django's postgresql backend in settings.py needs it"
+   "wrong_confirmed",
+   "with DB=postgres a fresh install does not start"
   ],
   "requirements.txt::whitenoise::unused_dependency": [
    "wrong_reading",
@@ -301,14 +307,14 @@
    "keyring/compat imports it in a try, with a bundled copy as fallback"
   ],
   "pyproject.toml::pywin32-ctypes::unused_dependency": [
-   "wrong_reading",
-   "the Windows backend imports it as win32ctypes"
+   "wrong_confirmed",
+   "the Windows backend imports it"
   ]
  },
  "microblog": {
   "app/auth/forms.py::RegistrationForm.validate_email::dead_code": [
-   "wrong_reading",
-   "WTForms calls validate_<field>; duplicate emails are no longer refused"
+   "wrong_confirmed",
+   "registering a taken address gives a server error, not a message"
   ],
   "app/auth/forms.py::RegistrationForm.validate_username::dead_code": [
    "wrong_reading",
@@ -319,8 +325,8 @@
    "WTForms calls validate_<field>()"
   ],
   "app/models.py::Task.get_progress::dead_code": [
-   "wrong_reading",
-   "used in the template base.html"
+   "wrong_confirmed",
+   "base.html calls it: a page with a running task gives a server error"
   ],
   "app/models.py::User.get_tasks_in_progress::dead_code": [
    "wrong_reading",
@@ -335,60 +341,60 @@
    "Alembic template comment that documents a setting"
   ],
   "migrations/versions/2b017edaa91f_add_language_to_posts.py::downgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db downgrade` fails"
   ],
   "migrations/versions/2b017edaa91f_add_language_to_posts.py::upgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db upgrade` fails"
   ],
   "migrations/versions/37f06a334dbf_new_fields_in_user_model.py::downgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db downgrade` fails"
   ],
   "migrations/versions/37f06a334dbf_new_fields_in_user_model.py::upgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db upgrade` fails"
   ],
   "migrations/versions/780739b227a7_posts_table.py::downgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db downgrade` fails"
   ],
   "migrations/versions/780739b227a7_posts_table.py::upgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db upgrade` fails"
   ],
   "migrations/versions/834b1a697901_user_tokens.py::downgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db downgrade` fails"
   ],
   "migrations/versions/834b1a697901_user_tokens.py::upgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db upgrade` fails"
   ],
   "migrations/versions/ae346256b650_followers.py::downgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db downgrade` fails"
   ],
   "migrations/versions/ae346256b650_followers.py::upgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db upgrade` fails"
   ],
   "migrations/versions/c81bac34faab_tasks.py::downgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db downgrade` fails"
   ],
   "migrations/versions/c81bac34faab_tasks.py::upgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db upgrade` fails"
   ],
   "migrations/versions/e517276bb1c2_users_table.py::upgrade::dead_code": [
-   "wrong_reading",
-   "Alembic runs it"
+   "wrong_confirmed",
+   "Alembic runs it: `flask db upgrade` fails"
   ],
   "requirements.txt::PyJWT::unused_dependency": [
-   "wrong_reading",
-   "imported as jwt"
+   "wrong_confirmed",
+   "imported as jwt: a fresh install does not start"
   ],
   "requirements.txt::PySocks::unused_dependency": [
    "ok"
@@ -396,34 +402,38 @@
   "requirements.txt::aiosmtpd::unused_dependency": [
    "ok"
   ],
+  "requirements.txt::atpublic::unused_dependency": [
+   "ok",
+   "only aiosmtpd uses it, and nothing in the project imports either"
+  ],
   "requirements.txt::email-validator::unused_dependency": [
-   "wrong_reading",
-   "the WTForms Email validator needs it"
+   "wrong_confirmed",
+   "nobody can register in a fresh install"
   ],
   "requirements.txt::gunicorn::unused_dependency": [
-   "wrong_reading",
-   "the Procfile, boot.sh and the Supervisor file start the app with it"
+   "wrong_confirmed",
+   "boot.sh and the Dockerfile start the app with it"
   ],
   "requirements.txt::httpie::unused_dependency": [
    "ok"
   ],
   "requirements.txt::psycopg2-binary::unused_dependency": [
-   "wrong_reading",
-   "the driver behind the postgresql:// address in config.py"
+   "wrong_confirmed",
+   "a postgres:// address, which config.py handles, has no driver"
   ]
  },
  "posting": {
   "src/posting/widgets/collection/browser.py::CollectionTree.action_delete_request::dead_code": [
-   "wrong_reading",
-   "a key binding calls it by name"
+   "wrong_confirmed",
+   "shift+backspace no longer deletes the request"
   ],
   "src/posting/widgets/collection/browser.py::CollectionTree.action_quick_duplicate_request::dead_code": [
-   "wrong_reading",
-   "a key binding calls it by name"
+   "wrong_confirmed",
+   "D no longer duplicates the request"
   ],
   "src/posting/widgets/collection/browser.py::CollectionTree.scroll_to_line::dead_code": [
-   "wrong_reading",
-   "overrides a method Textual calls"
+   "wrong_confirmed",
+   "minor: page down asks for an animation, seen when the animation setting is on"
   ],
   "src/posting/widgets/collection/new_request_modal.py::L47-49::redundant_check": [
    "ok"
@@ -494,8 +504,7 @@
    "Sphinx template comment that documents a setting"
   ],
   "sqlite_utils/cli_migrations.py::::format": [
-   "wrong_reading",
-   "Ruff style applied to a Black project"
+   "ok"
   ],
   "sqlite_utils/create_table_parser.py::L854-856::redundant_check": [
    "ok"
@@ -509,20 +518,17 @@
    "a comment that explains the value, not old code"
   ],
   "tests/test_cli_memory.py::::format": [
-   "wrong_reading",
-   "Ruff style applied to a Black project"
+   "ok"
   ],
   "tests/test_cli_migrate.py::::format": [
-   "wrong_reading",
-   "Ruff style applied to a Black project"
+   "ok"
   ],
   "tests/test_create.py::::format": [
-   "wrong_reading",
-   "Ruff style applied to a Black project"
+   "ok"
   ],
   "tests/test_transform.py::::format": [
-   "wrong_reading",
-   "Ruff style applied to a Black project"
+   "wrong_confirmed",
+   "the project's own `black . --check` fails"
   ]
  },
  "toy": {
@@ -570,6 +576,14 @@
   ]
  },
  "wove": {
+  "docs/how-to/debugging-introspection.md::::leftover_file": [
+   "wrong_confirmed",
+   "docs/how-to/index.md lists the page"
+  ],
+  "examples/debug_example.py::::leftover_file": [
+   "wrong_confirmed",
+   "run_examples.sh runs it"
+  ],
   "pyproject.toml::tabulate::unused_dependency": [
    "ok"
   ],
