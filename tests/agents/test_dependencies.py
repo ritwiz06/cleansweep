@@ -22,7 +22,7 @@ class Workspace:
         self.path, self.known = str(path), known
 
     def run(self, cmd, timeout):
-        return 0, "a warning\n" + json.dumps(self.known)
+        return 0, f"a warning\n{json.dumps(self.known)}\nanother, on stderr\n"
 
 
 def settle(tmp_path, files: dict[str, str], known: dict) -> dict:
