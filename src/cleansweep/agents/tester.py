@@ -103,13 +103,14 @@ def _module_file_exists(root: Path, test_id: str) -> bool:
 
 
 def packages_to_undo(rt) -> int:
-    """After a worse final suite: how many kept packages, from the last one, to undo. A binary
-    search runs only the files of the tests that broke. 1 (undo one and look again) when those
-    files alone do not show the problem."""
+    """After a worse final suite: how many kept packages, from the last one, to undo. First only
+    the last one. If the suite is still worse, a binary search runs the files of the tests that
+    broke; 1 again when those files alone do not show the problem."""
     kept = [p for p in rt.packages if p.status in ("kept", "repaired") and p.commit]
     broken = rt.broken_tests
     files = {_module_file(Path(rt.ws.path), t) for t in broken}
-    if len(kept) < 3 or not files or None in files:
+    first = not any(p.status == "reverted" for p in rt.packages)
+    if first or len(kept) < 3 or not files or None in files:
         return 1
 
     def bad(n: int) -> bool:

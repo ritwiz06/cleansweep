@@ -235,6 +235,10 @@ def test_a_worse_final_suite_is_traced_to_the_package_that_broke_it(rt, monkeypa
     monkeypatch.setattr(tester, "_run", run)
     rt.broken_tests = ["shop.extra::t"]
     rt.reverting, rt.revert_all = True, False
+    team._engineer(rt)  # the last package first: the full suite runs after an undo anyway
+    assert [p.status for p in rt.packages] == ["kept"] * 5 + ["reverted"] and runs == []
+    if culprit == 5:
+        return
     team._engineer(rt)
     assert [p.status for p in rt.packages] == ["kept"] * culprit + ["reverted"] * (6 - culprit)
     assert len(runs) <= 5 and all(r == ["shop/extra.py"] for r in runs)
