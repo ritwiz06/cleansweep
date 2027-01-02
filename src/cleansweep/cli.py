@@ -250,10 +250,13 @@ def cmd_studio(args) -> int:
     return serve(args.port, runs, open_browser=not args.no_browser)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="cleansweep")
-    sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("sweep", help="clean up a target and verify every edit")
+def _research_commands(sub, listed: bool) -> None:
+    """Add the Phase 1 commands; argparse's help leaves out a command that has no help text."""
+
+    def add(name: str, text: str) -> argparse.ArgumentParser:
+        return sub.add_parser(name, description=text, **({"help": text} if listed else {}))
+
+    p = add("sweep", "run the Phase 1 pipeline or a baseline on a target and save its report")
     p.add_argument("--target", required=True)
     p.add_argument("--method", default="cleansweep", choices=METHODS)
     p.add_argument("--seed", type=int, default=0)
@@ -265,12 +268,17 @@ def main(argv: list[str] | None = None) -> int:
         help="keep the scratch workspace (and its container) after the sweep",
     )
     p.set_defaults(func=cmd_sweep)
-    p = sub.add_parser("plan", help="print the cleanup plan without applying anything")
+    p = add("plan", "print the Phase 1 plan without applying anything")
     p.add_argument("--target", required=True)
     p.set_defaults(func=cmd_plan)
-    p = sub.add_parser("show", help="print a saved sweep report")
+    p = add("show", "print a saved sweep report")
     p.add_argument("report")
     p.set_defaults(func=cmd_show)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="cleansweep")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
     p = sub.add_parser(
         "clean",
         help="clean a whole project with the agent team; the original folder is never changed",
@@ -371,8 +379,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     p.set_defaults(func=cmd_studio)
+    p = sub.add_parser("research", help="the course experiments' commands: sweep, plan, show")
+    research = p.add_subparsers(dest="research", required=True, metavar="COMMAND")
+    _research_commands(research, listed=True)
+    _research_commands(sub, listed=False)  # the recorded experiments call them by these names
     args = parser.parse_args(argv)
-    if args.command != "show":
+    if args.func is not cmd_show:
         from cleansweep.sandbox.cleanup import on_start
 
         on_start(load_config()["core"].get("sandbox"))

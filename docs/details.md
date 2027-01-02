@@ -37,16 +37,16 @@ probes).
 
 ```bash
 # show what the Reviewer would remove, without changing anything
-python -m cleansweep plan --target tests/fixtures/toy_repo
+python -m cleansweep research plan --target tests/fixtures/toy_repo
 
 # run a sweep, save the report, and score it with the hidden checks
-python -m cleansweep sweep --target tests/fixtures/toy_repo --out results/raw/quickstart/report.json --hidden
+python -m cleansweep research sweep --target tests/fixtures/toy_repo --out results/raw/quickstart/report.json --hidden
 
 # baselines and ablations use the same command
-python -m cleansweep sweep --target tests/fixtures/toy_repo --method tools_only --hidden
+python -m cleansweep research sweep --target tests/fixtures/toy_repo --method tools_only --hidden
 
 # print a saved report
-python -m cleansweep show results/raw/quickstart/report.json
+python -m cleansweep research show results/raw/quickstart/report.json
 ```
 
 `results/raw/` is git-ignored; Studio's **Saved reports** screen (`cleansweep studio`, below)
@@ -121,7 +121,7 @@ environment variable:
 | `off` | the judge is skipped |
 
 ```bash
-CLEANSWEEP_JUDGE_MODE=advisory python -m cleansweep sweep --target tests/fixtures/toy_repo --hidden
+CLEANSWEEP_JUDGE_MODE=advisory python -m cleansweep research sweep --target tests/fixtures/toy_repo --hidden
 ```
 
 Formatting items skip the judge (the Guard checks that the code structure is unchanged), and

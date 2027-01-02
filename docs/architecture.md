@@ -150,7 +150,7 @@ A sweep's `cfg` is the merged dictionary; a caller can override any section.
 | `core.llm.timeout_s`, `max_retries` | 600, 2 | per request |
 | `core.llm.cache_path` | `.cleansweep/llm_cache.sqlite` | response cache |
 | `core.sandbox.work_dir` | system temp | where workspaces are created |
-| `core.sandbox.keep_workspace` | false | keep the workspace and its container after a sweep (`cleansweep sweep --keep-workspace`); the next run's start removes it once it is 24 hours old |
+| `core.sandbox.keep_workspace` | false | keep the workspace and its container after a sweep (`cleansweep research sweep --keep-workspace`); the next run's start removes it once it is 24 hours old |
 | `core.guard.diff_tests` | true | run differential probes |
 | `core.guard.probe_mode` | `auto` | `direct`, `runner`, or runner for containers and direct for folders |
 | `core.guard.max_targets`, `probe_max_cases` | 10, 8 | probe budget per batch |
@@ -180,13 +180,16 @@ A sweep's `cfg` is the merged dictionary; a caller can override any section.
 ## Command line
 
 ```
-python -m cleansweep plan  --target PATH            # the plan, nothing applied, no LLM
-python -m cleansweep sweep --target T [--method M] [--out report.json] [--hidden]
-python -m cleansweep show  report.json
 python -m cleansweep clean PATH [--mode safe|thorough] [--budget llm=N,minutes=N,tests=N]
                                 [--approve-plan] [--dry-run] [--out DIR] [--model M] [--no-llm]
 python -m cleansweep studio [--port N] [--runs DIR] [--no-browser]
+
+python -m cleansweep research plan  --target PATH   # the Phase 1 plan, nothing applied, no LLM
+python -m cleansweep research sweep --target T [--method M] [--out report.json] [--hidden]
+python -m cleansweep research show  report.json
 ```
+
+`sweep`, `plan` and `show` also work without `research`, as the recorded experiments call them.
 
 The experiment scripts in `scripts/` are described in `docs/experiments.md`.
 
