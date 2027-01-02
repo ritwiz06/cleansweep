@@ -15,6 +15,8 @@ from cleansweep.reviewer.detectors import _settings, excluded, keep_dynamic_refs
 from cleansweep.reviewer.lines import run_line_detectors
 from cleansweep.reviewer.planner import review_scope
 
+from . import dependencies
+
 NAME = "auditor"
 NOTEBOOK_SKIP = {".git", ".ipynb_checkpoints", ".venv", "venv", "node_modules"}
 
@@ -39,6 +41,8 @@ def run(rt) -> None:
                 f"{item.category}"
             )
         rt.items[item.item_id] = item
+    dependencies.settle(rt)
+    items = list(rt.items.values())
     art = rt.artifact("candidates", to_dict(items))
     body = {
         "items": [

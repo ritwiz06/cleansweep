@@ -87,7 +87,8 @@ def test_aidev_workspace_hides_and_restores_packages(tmp_path, sandbox_cfg):
     (clone / "dep").mkdir(parents=True)
     (clone / "dep" / "__init__.py").write_text("")
     (clone / "pyproject.toml").write_text(
-        '[project]\nname = "dep"\nversion = "0.1"\ndependencies = ["six"]\n[build-system]\n'
+        '[project]\nname = "dep"\nversion = "0.1"\ndependencies = ["six", "toolz"]\n'
+        "[build-system]\n"
         'requires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n'
     )
     (clone / "test_dep.py").write_text("def test_six():\n    import six\n\n    assert six.PY3\n")
@@ -102,7 +103,10 @@ def test_aidev_workspace_hides_and_restores_packages(tmp_path, sandbox_cfg):
     )
     try:
         assert ws.run_tests(None).ok
-        states = ws.hide_packages(["six", "iniconfig", "nope"])
+        states = ws.hide_packages(["six", "iniconfig", "nope", "toolz"])
+        assert states["toolz"] == "hidden"  # a folder, not a single file like six
+        code, out = ws.run(["python", "-c", "import toolz"])
+        assert code != 0 and "ModuleNotFoundError" in out
         assert states["six"] == "hidden"
         assert states["iniconfig"].startswith("required by") and "pytest" in states["iniconfig"]
         assert states["nope"] == "not installed"
