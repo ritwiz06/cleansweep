@@ -29,7 +29,14 @@ from pathlib import Path
 from cleansweep.core.models import RunResult
 
 from .local import WS_EXCLUDE, default_work_dir
-from .workspace import GIT_ID, Workspace, junit_statuses, parse_junit
+from .workspace import (
+    GIT_ID,
+    Workspace,
+    junit_statuses,
+    own_cache,
+    parse_junit,
+    printed_json,
+)
 
 IMAGE = "python:3.11"
 MOUNT = "/repo"
@@ -303,7 +310,7 @@ class AidevWorkspace(Workspace):
         code, out = self._exec(cmd, 120)
         if code != 0:
             raise RuntimeError(f"could not hide {names}: {out[-300:]}")
-        return json.loads(out.strip().splitlines()[-1])
+        return printed_json(out)
 
     def restore_packages(self) -> None:
         self._exec(f"python - <<'CS_EOF'\n{RESTORE_PY}\nCS_EOF", 120)
@@ -311,7 +318,7 @@ class AidevWorkspace(Workspace):
     def run_tests(self, test_paths: list[str] | None = None, timeout: int = 900) -> RunResult:
         """pytest in the container with a JUnit report copied back to the host."""
         # an optional dependency missing in one module must not stop the whole run
-        cmd = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={JUNIT}"]
+        cmd = ["python", "-m", "pytest", "-q", *own_cache("/tmp"), f"--junitxml={JUNIT}"]
         cmd.append("--continue-on-collection-errors")
         return self._junit_run([*cmd, *(test_paths or [])], timeout)
 
@@ -351,7 +358,7 @@ class AidevWorkspace(Workspace):
     ) -> tuple[int, str]:
         """pytest on the generated file only (conftest.py files on its path load); a whole
         AIDev suite can take minutes, so its tests are not added."""
-        cmd = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", rel_path]
+        cmd = ["python", "-m", "pytest", "-q", *own_cache("/tmp"), rel_path]
         return self._exec(shlex.join(cmd), timeout)
 
     def coverage_json(self, test_paths: list[str] | None = None) -> str | None:

@@ -70,7 +70,7 @@ suggestions, and the result says "not verified by tests". No test runs a noteboo
 whatever a notebook's code uses (a function, a file, a dependency) stays a suggestion.
 
 **Where the project's code runs.** Installing a project and running its tests runs its code.
-`--sandbox docker` runs all of it (the install, the tests, the probes) in a `python:3.11`
+`--sandbox docker` runs all of it (the install, the tests, the probes) in a Python
 container: the workspace copy is mounted there, the project is installed with the network on,
 and the network is cut before any of its code runs; CleanSweep's own analysis stays on your
 machine and only reads files. `--sandbox none` runs it on your machine, in a virtual
