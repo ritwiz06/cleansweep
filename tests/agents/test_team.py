@@ -71,6 +71,7 @@ def test_a_worse_final_suite_reverts_packages(mini, agent_cfg, tmp_path, monkeyp
 
 def test_an_exhausted_budget_sends_the_item_to_suggest(mini, agent_cfg, tmp_path):
     agent_cfg["core"]["agents"]["investigator"] = {"steps": 2, "llm_calls": 10, "seconds": 600}
+    agent_cfg["core"]["agents"]["investigate"] = "all"
     llm = ScriptedLLM(
         [("Candidate ", [tool("find_references", {"name": "legacy_alpha"})])],
         default=final({"summary": "A shop.", "notes": []}),

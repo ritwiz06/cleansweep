@@ -57,7 +57,7 @@ class AgentLLM:
         budget = getattr(_local, "budget", None)
         if budget is not None:
             budget.charge_llm()
-        self.run_budget.take_llm_call()
+        self.run_budget.take_llm_call(agent)
         clean = self._clean(messages)
         with self._lock:
             self.n += 1

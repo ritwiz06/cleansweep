@@ -30,7 +30,7 @@ ABLATIONS = {
     "single_agent",
 }
 MODES = {"safe", "thorough"}
-INVESTIGATE = {"all", "adaptive", "none"}
+INVESTIGATE = {"all", "applicable", "adaptive", "none"}
 
 
 @dataclass
@@ -84,8 +84,9 @@ class Runtime:
         self.ablation = self.acfg.get("ablation")
         if self.ablation and self.ablation not in ABLATIONS:
             raise ValueError(f"unknown ablation {self.ablation!r}")
-        if self.acfg.get("investigate", "all") not in INVESTIGATE:
-            raise ValueError("investigate must be all, adaptive or none")
+        self.acfg["investigate"] = self.acfg.get("investigate") or "all"
+        if self.acfg["investigate"] not in INVESTIGATE:
+            raise ValueError("investigate must be all, applicable, adaptive or none")
         batch_on(self.acfg)  # raises on anything but on or off
         self.ws = ws
         self.out = Path(out_dir).resolve()  # commands run in the workspace: never relative
@@ -97,7 +98,9 @@ class Runtime:
         self.log = EventLog(
             self.out / "events.jsonl", run_id, on_event, v1_hook, self.redact, append=resume
         )
-        self.run_budget = RunBudget.from_cfg(self.acfg.get("budget"))
+        self.run_budget = RunBudget.from_cfg(
+            self.acfg.get("budget"), self.acfg.get("investigator_share")
+        )
         self.llm = None
         if llm is not None:
             parallel = int(self.acfg.get("parallel_llm", 3))

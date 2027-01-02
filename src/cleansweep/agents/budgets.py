@@ -72,23 +72,39 @@ class Budget:
 class RunBudget:
     """The whole run's caps (`--budget`): LLM calls, minutes and test runs. Thread-safe."""
 
-    def __init__(self, llm_calls: int = 0, minutes: float = 0, test_runs: int = 0):
+    def __init__(
+        self,
+        llm_calls: int = 0,
+        minutes: float = 0,
+        test_runs: int = 0,
+        investigator_share: float | None = None,
+    ):
         self.llm_calls, self.minutes, self.test_runs = llm_calls, minutes, test_runs
+        self.investigator_share = investigator_share or 1.0
         self.used_llm = 0
         self.started = time.time()
         self._lock = threading.Lock()
 
     @classmethod
-    def from_cfg(cls, cfg: dict | None) -> RunBudget:
+    def from_cfg(cls, cfg: dict | None, investigator_share: float | None = None) -> RunBudget:
         cfg = cfg or {}
         return cls(
-            int(cfg.get("llm_calls", 0)), float(cfg.get("minutes", 0)), int(cfg.get("test_runs", 0))
+            int(cfg.get("llm_calls", 0)),
+            float(cfg.get("minutes", 0)),
+            int(cfg.get("test_runs", 0)),
+            investigator_share,
         )
 
-    def take_llm_call(self) -> None:
+    def take_llm_call(self, agent: str = "") -> None:
+        """Count one request; Investigators stop early so the later phases still get theirs."""
+        share = self.investigator_share if agent.startswith("investigator") else 1.0
+        cap = int(self.llm_calls * share)
         with self._lock:
-            if self.llm_calls > 0 and self.used_llm >= self.llm_calls:
-                raise BudgetExhausted(f"run LLM-call budget ({self.llm_calls}) used up")
+            if self.llm_calls > 0 and self.used_llm >= cap:
+                whose = (
+                    "run LLM-call budget" if share == 1.0 else "Investigators' share of the budget"
+                )
+                raise BudgetExhausted(f"{whose} ({cap}) used up")
             self.used_llm += 1
 
     def out_of_time(self) -> bool:
