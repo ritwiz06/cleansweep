@@ -21,6 +21,19 @@ A public repository; no result changes.
   are no longer in the tree.
 - `scripts/dev/bench.py`: a fixed set of projects to measure every later change on, with a baseline
   and holdout rules. Post-course work; the course's results stay as they are.
+- Fixes found with that set of projects (#249 to #251, #253 to #257, #260, #262):
+  - Undoing a package goes back to the previous commit, so the branch you get is the tree that was
+    tested. If undoing the last package does not help, a search finds the one that broke the tests.
+  - The sandbox fits more projects: the Python version the project asks for, Django settings, and
+    the project's own pytest options.
+  - In a project with its code under `src/`, imports between files are followed, so used code no
+    longer looks dead.
+  - LLM requests go only to edits whose answer can change the result, and a request that hangs is
+    given up after 3 minutes, not 10. Cached replies do not use up the budget.
+    The Fixer asks with the model's reasoning off, like the other agents.
+  - The search for near-duplicates is up to about 6 times faster and finds the same pairs.
+  - A project without usable tests no longer makes the Manager stop.
+  - The report folds long lists of suggestions and gives a reason for every rollback.
 
 ## v3.0.3 (2026-11-14)
 
