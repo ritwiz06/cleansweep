@@ -310,3 +310,79 @@ def test_graph_resolves_lazily_through_dynamic_refs(tmp_path):
     assert g._refs is None  # v1 never asks, so it never pays for it
     assert g.dynamic_refs("plug.py::pytest_configure") == ["pytest hook: pytest calls it by name"]
     assert g.dynamic_refs("plug.py") == []
+
+
+def test_methods_that_code_outside_the_project_may_call(tmp_path):
+    refs = resolve(
+        tmp_path,
+        {
+            "app/__init__.py": "",
+            "app/base.py": "from somelib import Widget\n\n\nclass Base(Widget[int]):\n    pass\n",
+            "app/view.py": (
+                "from app.base import Base\n\n\n"
+                "class View(Base):\n    def on_anything(self):\n        pass\n\n\n"
+                "class Plain:\n    def unused(self):\n        pass\n\n\n"
+                "class Failed(ValueError):\n    def with_traceback(self, tb):\n        pass\n\n"
+                "    def unused(self):\n        pass\n\n\n"
+                "class Login:\n    def get_user(self):\n        pass\n\n\n"
+                "class EmailLogin(Login):\n    pass\n"
+            ),
+            "app/settings.py": "BACKENDS = ['app.view.EmailLogin']\n",
+        },
+    )
+    assert "extends somelib.Widget" in refs["app/view.py::View.on_anything"][0]
+    assert "app/view.py::Plain.unused" not in refs
+    assert refs["app/view.py::Failed.with_traceback"]
+    assert "app/view.py::Failed.unused" not in refs
+    assert "app.view.EmailLogin" in refs["app/view.py::Login.get_user"][0]
+
+
+def test_migrations_templates_and_files_named_in_a_config(tmp_path):
+    refs = resolve(
+        tmp_path,
+        {
+            "migrations/1_first.py": (
+                "revision = '1'\ndown_revision = None\n\n\ndef upgrade():\n    pass\n\n\n"
+                "def helper():\n    pass\n"
+            ),
+            "models.py": "class Project:\n    def metrics_url(self):\n        return ''\n",
+            "templates/a.html": "<p>{{ project.metrics_url }}</p> metrics\n",
+            "docs/hooks.py": "def on_post_page(output):\n    return output\n",
+            "tools/run.py": "def unused():\n    pass\n",
+            "mkdocs.yml": "hooks:\n  - docs/hooks.py\n",
+        },
+    )
+    assert "Alembic" in refs["migrations/1_first.py::upgrade"][0]
+    assert "migrations/1_first.py::helper" not in refs
+    assert "templates/a.html" in refs["models.py::Project.metrics_url"][0]
+    assert "mkdocs.yml:2" in refs["docs/hooks.py::on_post_page"][0]
+    assert "tools/run.py::unused" not in refs
+
+
+def test_a_class_a_plugin_loader_can_find_is_reached_by_name(tmp_path):
+    (tmp_path / "base.py").write_text("class Plugin:\n    pass\n\n\nclass Alone:\n    pass\n")
+    (tmp_path / "fish.py").write_text(
+        "from base import Plugin\n\n\nclass Fish(Plugin):\n    pass\n\n\n"
+        "class Plain:\n    pass\n\n\nclass Oops(ValueError):\n    pass\n"
+    )
+    quiet = build_graph(str(tmp_path))
+    assert not quiet.dynamic_refs("fish.py::Fish")  # nothing in the project looks for classes
+    (tmp_path / "load.py").write_text(
+        "def find(mod, base):\n    return [c for c in vars(mod).values() if issubclass(c, base)]\n"
+    )
+    graph = build_graph(str(tmp_path))
+    assert "looks for classes at run time" in graph.dynamic_refs("fish.py::Fish")[0]
+    assert not graph.dynamic_refs("fish.py::Plain") and not graph.dynamic_refs("fish.py::Oops")
+
+
+def test_loading_a_named_module_or_a_test_that_loads_is_not_a_plugin_loader(tmp_path):
+    files = {
+        "fish.py": "class Animal:\n    pass\n\n\nclass Fish(Animal):\n    pass\n",
+        "app.py": "from importlib import import_module\n\nimport_module('fish')\n",
+        "test_all.py": "import pkgutil\n\nfor m in pkgutil.iter_modules():\n    pass\n",
+    }
+    for name, text in files.items():
+        (tmp_path / name).write_text(text)
+    assert not build_graph(str(tmp_path)).dynamic_refs("fish.py::Fish")
+    (tmp_path / "app.py").write_text(files["app.py"].replace("'fish'", "input()"))
+    assert build_graph(str(tmp_path)).dynamic_refs("fish.py::Fish")
