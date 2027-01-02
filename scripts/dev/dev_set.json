@@ -1,0 +1,25 @@
+{
+  "about": "The fixed development set: injected Phase 2 projects (plants and traps, 2 seeds) and real projects pinned to a commit, half of whose test modules are held out.",
+  "injected": {
+    "toy": [1, 2],
+    "FangYuan33/easy-code-reader": [1, 2],
+    "eric-tramel/slop-guard": [1, 2],
+    "Usagi-org/ai-goofish-monitor": [1, 2],
+    "thomasjjj/Telegram-Snowball-Sampling": [1, 2],
+    "trailofbits/dropkit": [1, 2],
+    "curvedinf/wove": [1, 2]
+  },
+  "injected_slow": {
+    "utensils/mcp-nixos": [1, 2],
+    "marin-community/haliax": [1, 2],
+    "Human-Agent-Society/CORAL": [1, 2]
+  },
+  "projects": [
+    {"repo": "miguelgrinberg/microblog", "commit": "a975ef64", "image": "python:3.11"},
+    {"repo": "healthchecks/healthchecks", "commit": "5be35706", "image": "python:3.13"},
+    {"repo": "jaraco/keyring", "commit": "99f7ed98", "image": "python:3.11"},
+    {"repo": "simonw/sqlite-utils", "commit": "ede1f8ff", "image": "python:3.11"},
+    {"repo": "darrenburns/posting", "commit": "2df71b21", "image": "python:3.11",
+     "test_args": ["--ignore=tests/test_snapshots.py"]}
+  ]
+}
