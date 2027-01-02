@@ -130,6 +130,13 @@ def _undecided(rt) -> list[str]:
     return sorted(i for i, v in rt.verdicts.items() if v.get("stop") in UNDECIDED)
 
 
+def _only_untested(rt) -> bool:
+    """The project has no usable tests and nothing else speaks for stopping: the probes decide
+    each edit, so going on risks nothing and stopping would only hide the suggestions' checks."""
+    started = any(p.status in ("kept", "repaired", "rolled_back") for p in rt.packages)
+    return rt.untested and not started and rt.run_budget.used(rt.ws.test_runs)[0] < BUDGET_WARNING
+
+
 def _choices(rt, proposed: str) -> dict[str, str]:
     """The options at this point: the rules' step first, then what the hard rules allow."""
     here = rt.phases.phase
@@ -147,7 +154,7 @@ def _choices(rt, proposed: str) -> dict[str, str]:
     if here == "FINAL_VERIFY":
         # the suite is worse than the baseline: both options undo packages; neither may stop
         out["revert_all"] = "undo every kept package and deliver nothing"
-    elif here not in ("REPORT", "DONE"):
+    elif here not in ("REPORT", "DONE") and not _only_untested(rt):
         out["stop"] = "stop now: skip the work not started, verify what was applied, and report"
     return out
 
@@ -176,7 +183,8 @@ def _status(rt, proposed: str, why: str, options: dict[str, str]) -> str:
         f"Packages: {json.dumps(packages)}; rolled back {packages.get('rolled_back', 0)} of "
         f"{finished} finished; lessons: {len(rt.lessons.lessons)}.",
         f"Baseline: {base.get('passed', '?')} passing, {base.get('failed', '?')} failing, "
-        f"{len(base.get('flaky', []))} flaky.",
+        f"{len(base.get('flaky', []))} flaky."
+        + (" No usable tests: an edit is applied only when the probes cover it." * rt.untested),
         f"Run budget: LLM {rt.run_budget.used_llm}/{rt.run_budget.llm_calls or 'no cap'}, "
         f"minutes {(time.time() - rt.run_budget.started) / 60:.1f}/"
         f"{rt.run_budget.minutes or 'no cap'}, "

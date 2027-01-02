@@ -691,3 +691,13 @@ def test_a_slow_suite_gets_two_baseline_runs(rt, monkeypatch):
     monkeypatch.setattr(tester, "_run", lambda rt: (slow, {"tests.t::a": "passed"}))
     tester.baseline(rt)
     assert rt.baseline["runs"] == 2 and rt.baseline["stable_pass"] == ["tests.t::a"]
+
+
+def test_a_project_without_usable_tests_is_no_reason_to_stop(rt):
+    _llm_rt(rt, ScriptedLLM(default="{}"))
+    rt.baseline = {"passed": 0, "failed": 3, "flaky": []}
+    assert "stop" in manager._choices(rt, "AUDIT")
+    rt.untested = True
+    options = manager._choices(rt, "AUDIT")
+    assert "stop" not in options
+    assert "only when the probes cover it" in manager._status(rt, "AUDIT", "why", options)
