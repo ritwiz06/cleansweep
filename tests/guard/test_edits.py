@@ -92,3 +92,50 @@ def test_line_edits_fit_a_windows_file(toy_ws):
     patch = "@@ -2 +1,0 @@\n-# y = 2\n"
     assert apply_edit(toy_ws, item("win.py", "comment", "edit_lines", patch=patch))
     assert path.read_bytes() == b"x = 1\r\nz = 3\r\n"
+
+
+def _project(tmp_path, text):
+    import subprocess
+
+    from cleansweep.sandbox import open_workspace
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "m.py").write_text(text)
+    git = [
+        "git",
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.com",
+        "-c",
+        "commit.gpgsign=false",
+    ]
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "base"]):
+        subprocess.run([*git, *args], cwd=repo, check=True)
+    return open_workspace(str(repo))
+
+
+def test_the_second_unused_import_of_a_file_is_found_after_the_first_is_gone(tmp_path):
+    ws = _project(tmp_path, "import os\nimport re\n\n\ndef f():\n    import re\n\n    return re\n")
+    assert apply_edit(ws, item("m.py", "import", "remove_import", "os", 1))
+    assert apply_edit(ws, item("m.py", "import", "remove_import", "re", 2))
+    assert read(ws, "m.py") == "\n\ndef f():\n    import re\n\n    return re\n"
+
+
+def test_a_patch_still_fits_after_its_neighbour_was_removed(tmp_path):
+    def function(name):
+        return f"\n\ndef {name}():\n    return '{name}'\n"
+
+    ws = _project(tmp_path, "import os\n" + function("one") + function("two") + "\n\nx = two()\n")
+    patch = (
+        "--- a/m.py\n+++ b/m.py\n@@ -1,3 +1,4 @@\n import os\n+from n import two\n \n \n"
+        "@@ -5,8 +6,4 @@\n     return 'one'\n \n \n-def two():\n-    return 'two'\n-\n-\n"
+        " x = two()\n"
+    )
+    assert apply_edit(ws, item("m.py", "function", "delete_unit", "one"))
+    assert apply_edit(ws, item("m.py", "function", "replace_with", "two", patch=patch))
+    assert read(ws, "m.py") == "import os\nfrom n import two\n\n\nx = two()\n"
+    before = read(ws, "m.py")
+    assert not apply_edit(ws, item("m.py", "function", "replace_with", "two", patch=patch))
+    assert read(ws, "m.py") == before  # the lines to remove are gone: nothing is written
