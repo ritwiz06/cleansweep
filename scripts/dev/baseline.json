@@ -148,10 +148,10 @@
   "undone_but_delivered": [],
   "unread": [],
   "verdict": "everything runs",
-  "wrong_confirmed": [],
-  "wrong_reading": [
+  "wrong_confirmed": [
    "requirements.txt::coverage::unused_dependency"
-  ]
+  ],
+  "wrong_reading": []
  },
  "ai-goofish-monitor-s2": {
   "budget_exhausted": 2,
@@ -426,15 +426,15 @@
   "undone_but_delivered": [],
   "unread": [],
   "verdict": "everything runs",
-  "wrong_confirmed": [],
-  "wrong_reading": [
+  "wrong_confirmed": [
    "hc/api/admin.py::ErrorFilter.lookups::dead_code",
    "hc/api/forms.py::TimestampField.to_python::dead_code",
    "hc/integrations/webhook/forms.py::HeadersField.to_python::dead_code",
    "hc/lib/statsd.py::NoopClient.pipeline::dead_code",
    "requirements.txt::PyJWT::unused_dependency",
    "requirements.txt::django-compressor::unused_dependency"
-  ]
+  ],
+  "wrong_reading": []
  },
  "keyring": {
   "budget_exhausted": 0,
@@ -493,14 +493,15 @@
   "undone_but_delivered": [],
   "unread": [],
   "verdict": "everything runs",
-  "wrong_confirmed": [],
-  "wrong_reading": [
+  "wrong_confirmed": [
    "app/auth/forms.py::RegistrationForm.validate_email::dead_code",
-   "migrations/env.py::L18-19::commented_code",
-   "migrations/env.py::L27-27::commented_code",
    "requirements.txt::PyJWT::unused_dependency",
    "requirements.txt::email-validator::unused_dependency",
    "requirements.txt::psycopg2-binary::unused_dependency"
+  ],
+  "wrong_reading": [
+   "migrations/env.py::L18-19::commented_code",
+   "migrations/env.py::L27-27::commented_code"
   ]
  },
  "posting": {
@@ -566,12 +567,12 @@
   ],
   "unread": [],
   "verdict": "everything runs",
-  "wrong_confirmed": [],
-  "wrong_reading": [
+  "wrong_confirmed": [
    "src/posting/widgets/collection/browser.py::CollectionTree.action_delete_request::dead_code",
    "src/posting/widgets/collection/browser.py::CollectionTree.action_quick_duplicate_request::dead_code",
    "src/posting/widgets/collection/browser.py::CollectionTree.scroll_to_line::dead_code"
-  ]
+  ],
+  "wrong_reading": []
  },
  "slop-guard-s1": {
   "budget_exhausted": 3,
@@ -687,19 +688,16 @@
   "undone_but_delivered": [],
   "unread": [],
   "verdict": "everything runs",
-  "wrong_confirmed": [],
+  "wrong_confirmed": [
+   "tests/test_transform.py::::format"
+  ],
   "wrong_reading": [
    "docs/conf.py::L102-102::commented_code",
    "docs/conf.py::L162-162::commented_code",
    "docs/conf.py::L19-21::commented_code",
    "docs/conf.py::L28-28::commented_code",
-   "sqlite_utils/cli_migrations.py::::format",
    "sqlite_utils/db.py::L333-333::commented_code",
-   "sqlite_utils/migrations.py::L695-695::commented_code",
-   "tests/test_cli_memory.py::::format",
-   "tests/test_cli_migrate.py::::format",
-   "tests/test_create.py::::format",
-   "tests/test_transform.py::::format"
+   "sqlite_utils/migrations.py::L695-695::commented_code"
   ]
  },
  "toy-s1": {
