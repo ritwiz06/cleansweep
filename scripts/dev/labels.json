@@ -145,6 +145,13 @@
   ],
   "dropkit/version_check.py::textwrap::unused_import": [
    "ok"
+  ],
+  "pyproject.toml::shellingham::unused_dependency": [
+   "ok",
+   "nothing in the project imports it; typer, which does, installs it itself"
+  ],
+  "pyproject.toml::tabulate::unused_dependency": [
+   "ok"
   ]
  },
  "easy-code-reader": {
