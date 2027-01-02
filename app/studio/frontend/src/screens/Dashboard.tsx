@@ -413,7 +413,7 @@ export function ReportsScreen({ root, path, onPick }: { root: string; path: stri
       <Async
         res={res}
         what="Finding saved reports"
-        empty={(rows) => (rows.length ? null : "No saved reports yet; cleansweep sweep --out saves one.")}
+        empty={(rows) => (rows.length ? null : "No saved reports yet; cleansweep research sweep --out saves one.")}
         emptyAction={{ label: "Open Runs", href: "#/runs" }}
       >
         {(rows) => {

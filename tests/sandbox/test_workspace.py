@@ -1,5 +1,6 @@
 import subprocess
 import sys
+from pathlib import Path
 
 from cleansweep.sandbox.workspace import GIT_ID, Workspace
 
@@ -76,3 +77,39 @@ def test_a_projects_commands_do_not_see_the_llm_key(tmp_path, monkeypatch):
     code = "import os; print([n for n in os.environ if n.endswith('_API_KEY')])"
     out = ws.run([sys.executable, "-c", code])
     assert "CLEANSWEEP_LLM_API_KEY" not in str(out) and "VOYAGER_API_KEY" not in str(out)
+
+
+def test_a_project_with_a_strict_cache_dir_setting_still_runs(tmp_path):
+    files = {
+        "pytest.ini": "[pytest]\ncache_dir = .my_cache\naddopts = --strict-config --ff\n",
+        "test_a.py": "def test_a():\n    assert True\n",
+    }
+    ws = _workspace(tmp_path, files)
+    result = ws.run_tests()
+    assert result.ok and result.passed == 1
+    assert not (Path(ws.path) / ".my_cache").exists()
+
+
+def test_a_django_project_is_set_up_as_manage_py_does(tmp_path):
+    # a stand-in for Django: the runner must use the settings manage.py names and make the databases
+    files = {
+        "manage.py": 'os.environ.setdefault("DJANGO_SETTINGS_MODULE", "site.settings")\n',
+        "django/__init__.py": "ready = []\ndef setup():\n    ready.append('setup')\n",
+        "django/test/__init__.py": "",
+        "django/test/runner.py": "import django, unittest\n"
+        "class DiscoverRunner:\n"
+        "    def __init__(self, **kw): pass\n"
+        "    def setup_test_environment(self): pass\n"
+        "    def setup_databases(self): django.ready.append('databases')\n"
+        "    def build_suite(self, labels):\n"
+        "        return unittest.defaultTestLoader.discover('app')\n",
+        "app/test_a.py": "import django, os, unittest\n"
+        "class A(unittest.TestCase):\n"
+        "    def test_a(self):\n"
+        "        self.assertEqual(django.ready, ['setup', 'databases'])\n"
+        "        self.assertEqual(os.environ['DJANGO_SETTINGS_MODULE'], 'site.settings')\n",
+    }
+    ws = _workspace(tmp_path, files)
+    ws.test_command = {"runner": "unittest", "start": "app"}
+    result = ws.run_tests()
+    assert result.ok and result.passed == 1

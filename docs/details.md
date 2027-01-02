@@ -37,16 +37,16 @@ probes).
 
 ```bash
 # show what the Reviewer would remove, without changing anything
-python -m cleansweep plan --target tests/fixtures/toy_repo
+python -m cleansweep research plan --target tests/fixtures/toy_repo
 
 # run a sweep, save the report, and score it with the hidden checks
-python -m cleansweep sweep --target tests/fixtures/toy_repo --out results/raw/quickstart/report.json --hidden
+python -m cleansweep research sweep --target tests/fixtures/toy_repo --out results/raw/quickstart/report.json --hidden
 
 # baselines and ablations use the same command
-python -m cleansweep sweep --target tests/fixtures/toy_repo --method tools_only --hidden
+python -m cleansweep research sweep --target tests/fixtures/toy_repo --method tools_only --hidden
 
 # print a saved report
-python -m cleansweep show results/raw/quickstart/report.json
+python -m cleansweep research show results/raw/quickstart/report.json
 ```
 
 `results/raw/` is git-ignored; Studio's **Saved reports** screen (`cleansweep studio`, below)
@@ -121,7 +121,7 @@ environment variable:
 | `off` | the judge is skipped |
 
 ```bash
-CLEANSWEEP_JUDGE_MODE=advisory python -m cleansweep sweep --target tests/fixtures/toy_repo --hidden
+CLEANSWEEP_JUDGE_MODE=advisory python -m cleansweep research sweep --target tests/fixtures/toy_repo --hidden
 ```
 
 Formatting items skip the judge (the Guard checks that the code structure is unchanged), and
@@ -587,8 +587,7 @@ code-level edits comes from the rest:
 - **Rewrites only handle uses in the same file**; other duplicates go to the suggest lane.
 - **Judge decisions are model output.** They were consistent across runs and models on the
   answer keys, but that isn't guaranteed. The run seed is recorded, not sent to the judge.
-- **Scale.** Duplicate finding is pairwise (O(n²)), fine for agent-scoped code but slow on a
-  whole large repository. A timed-out model request (600 s) is not retried.
+- **Timeouts.** A timed-out model request (600 s) is not retried.
 - **Measurement.** SWE-bench images run under amd64 emulation on arm64; hidden checks on AIDev
   are second-model tests of public functions, so they don't see UI callbacks or uninstalled
   packages; the scheduler replay uses static detectors and estimated test runs.

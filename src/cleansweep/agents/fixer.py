@@ -8,7 +8,7 @@ from cleansweep.reviewer import propose_fix
 
 from .lessons import pattern_for
 from .llm import acting
-from .protocol import load_prompt
+from .protocol import REASONING_OFF, load_prompt
 from .runtime import Package
 
 NAME = "fixer"
@@ -17,15 +17,15 @@ REPAIRABLE = {"safe": ("compile", "tests"), "thorough": ("compile", "tests", "pr
 
 
 class WithSystem:
-    """An LLM whose requests start with the Fixer's own system prompt."""
+    """An LLM whose requests start with the Fixer's own system prompt, with reasoning off as for
+    the other agents: with it on, one repair request can take the whole 10-minute timeout."""
 
     def __init__(self, llm, system: str):
         self.llm, self.system = llm, system
 
     def chat(self, messages, temperature=0.0, seed=None, extra_body=None):
-        return self.llm.chat(
-            [{"role": "system", "content": self.system}, *messages], temperature, seed, extra_body
-        )
+        messages = [{"role": "system", "content": self.system}, *messages]
+        return self.llm.chat(messages, temperature, seed, extra_body or REASONING_OFF)
 
 
 def run(rt, pkg: Package) -> str:

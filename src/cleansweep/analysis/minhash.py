@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import ast
 import io
-import itertools
 import keyword
+import math
 import tokenize
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from cleansweep.core.models import CodeUnit
@@ -83,30 +84,48 @@ def _shingles(tokens: list[str]) -> set[tuple]:
     return {tuple(tokens[i : i + SHINGLE]) for i in range(len(tokens) - SHINGLE + 1)}
 
 
+def _candidates(sets: list[set[tuple]], threshold: float) -> list[tuple[int, int]]:
+    """Every pair that can reach the threshold, in order. Two sets with Jaccard >= t share one
+    of their first |s| - ceil(t|s|) + 1 members when all sets list the rarest members first."""
+    counts = Counter(x for s in sets for x in s)
+    holders: dict[tuple, list[int]] = defaultdict(list)
+    found = set()
+    for i, s in enumerate(sets):
+        ordered = sorted(s, key=lambda x: (counts[x], x))
+        for shingle in ordered[: len(s) - math.ceil(threshold * len(s) - 1e-9) + 1]:
+            for j in holders[shingle]:
+                small, big = sorted((len(s), len(sets[j])))
+                if small >= threshold * big - 1e-9:
+                    found.add((j, i))
+            holders[shingle].append(i)
+    return sorted(found)
+
+
 def find_duplicates(
     repo_dir: str, threshold: float = 0.8, only: set[str] | None = None
 ) -> list[tuple[CodeUnit, CodeUnit, float]]:
-    """Pairs of functions whose normalized token shingles have Jaccard >= threshold.
-
-    Exact comparison. With `only` (unit keys), each of those functions is compared with every
-    other function (k x n) instead of all pairs, which keeps big repos fast.
-    """
-    funcs = [(u, src, _shingles(_normalized_tokens(src))) for u, src in _functions(repo_dir)]
-    if only is None:
-        candidates = itertools.combinations(funcs, 2)
-    else:
-        mine = [f for f in funcs if f[0].key in only]
-        candidates = (
-            (a, b) for a in mine for b in funcs if b[0].key not in only or a[0].key < b[0].key
-        )
+    """Pairs of functions whose normalized token shingles have Jaccard >= threshold (an exact
+    comparison of the candidate pairs). With `only` (unit keys), pairs with one of those."""
+    funcs = [(u, _shingles(_normalized_tokens(src))) for u, src in _functions(repo_dir)]
     pairs = []
-    for (ua, _, sa), (ub, _, sb) in candidates:
-        if not sa or not sb or ua.key == ub.key:
+    for i, j in _candidates([s for _, s in funcs], threshold):
+        (ua, sa), (ub, sb) = funcs[i], funcs[j]
+        if ua.key == ub.key or (only is not None and ua.key not in only and ub.key not in only):
             continue
+        if only is not None and (ua.key not in only or (ub.key in only and ub.key < ua.key)):
+            ua, sa, ub, sb = ub, sb, ua, sa  # the one asked about comes first
         sim = len(sa & sb) / len(sa | sb)
         if sim >= threshold:
             pairs.append((ua, ub, round(sim, 4)))
     return sorted(pairs, key=lambda p: -p[2])
+
+
+def body_texts(repo_dir: str) -> dict[str, str]:
+    """Docstring-free body of every function compared, by unit key."""
+    bodies: dict[str, str] = {}
+    for unit, src in _functions(repo_dir):
+        bodies.setdefault(unit.key, src)
+    return bodies
 
 
 def body_text(repo_dir: str, unit: CodeUnit) -> str:

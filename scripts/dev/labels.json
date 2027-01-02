@@ -134,7 +134,23 @@
   ]
  },
  "dropkit": {
+  "dropkit/api.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "dropkit/config.py::L357-357::debug_leftover": [
+   "ok"
+  ],
   "dropkit/config.py::L362-364::commented_code": [
+   "ok"
+  ],
+  "dropkit/version_check.py::textwrap::unused_import": [
+   "ok"
+  ],
+  "pyproject.toml::shellingham::unused_dependency": [
+   "ok",
+   "nothing in the project imports it; typer, which does, installs it itself"
+  ],
+  "pyproject.toml::tabulate::unused_dependency": [
    "ok"
   ]
  },
@@ -174,8 +190,20 @@
   ]
  },
  "healthchecks": {
+  "hc/accounts/admin.py::NumChecksFilter.lookups::dead_code": [
+   "wrong_reading",
+   "Django's admin calls lookups() on a SimpleListFilter"
+  ],
+  "hc/accounts/backends.py::BasicBackend.get_user::dead_code": [
+   "wrong_reading",
+   "Django calls get_user() on the authentication backends that extend it"
+  ],
   "hc/accounts/models.py::Profile.is_past_over_limit_grace::dead_code": [
    "ok"
+  ],
+  "hc/accounts/models.py::Project.auth_metrics_url::dead_code": [
+   "wrong_reading",
+   "used in the template add_prometheus.html"
   ],
   "hc/accounts/models.py::Project.dashboard_url::dead_code": [
    "ok"
@@ -183,6 +211,26 @@
   "hc/api/admin.py::ErrorFilter.lookups::dead_code": [
    "wrong_reading",
    "the Django admin calls it"
+  ],
+  "hc/api/admin.py::KindListFilter.lookups::dead_code": [
+   "wrong_reading",
+   "Django's admin calls lookups() on a SimpleListFilter"
+  ],
+  "hc/api/admin.py::LastErrorFilter.lookups::dead_code": [
+   "wrong_reading",
+   "Django's admin calls lookups() on a SimpleListFilter"
+  ],
+  "hc/api/admin.py::LastNotifyDurationFilter.lookups::dead_code": [
+   "wrong_reading",
+   "Django's admin calls lookups() on a SimpleListFilter"
+  ],
+  "hc/api/admin.py::MethodListFilter.lookups::dead_code": [
+   "wrong_reading",
+   "Django's admin calls lookups() on a SimpleListFilter"
+  ],
+  "hc/api/admin.py::SchemeListFilter.lookups::dead_code": [
+   "wrong_reading",
+   "Django's admin calls lookups() on a SimpleListFilter"
   ],
   "hc/api/forms.py::TimestampField.to_python::dead_code": [
    "wrong_reading",
@@ -213,11 +261,18 @@
   "hc/lib/s3.py::L114-114::debug_leftover": [
    "ok"
   ],
+  "hc/lib/statsd.py::NoopClient._send::dead_code": [
+   "wrong_reading",
+   "the statsd base class calls _send() for every metric"
+  ],
   "hc/lib/statsd.py::NoopClient.pipeline::dead_code": [
    "wrong_reading",
    "stands in for the real client, which has it"
   ],
   "hc/logs/tests/test_sendlogs.py::datetime.timedelta::unused_import": [
+   "ok"
+  ],
+  "hc/logs/tests/test_sendlogs.py::django.utils.timezone.now::unused_import": [
    "ok"
   ],
   "requirements.txt::PyJWT::unused_dependency": [
@@ -227,17 +282,49 @@
   "requirements.txt::django-compressor::unused_dependency": [
    "wrong_reading",
    "named in INSTALLED_APPS as compressor"
+  ],
+  "requirements.txt::psycopg::unused_dependency": [
+   "wrong_reading",
+   "Django's postgresql backend in settings.py needs it"
+  ],
+  "requirements.txt::whitenoise::unused_dependency": [
+   "wrong_reading",
+   "its middleware is named in settings.py"
   ]
  },
  "keyring": {
   "keyring/backend.py::L136-136::commented_code": [
    "ok"
+  ],
+  "pyproject.toml::jaraco.classes::unused_dependency": [
+   "wrong_reading",
+   "keyring/compat imports it in a try, with a bundled copy as fallback"
+  ],
+  "pyproject.toml::pywin32-ctypes::unused_dependency": [
+   "wrong_reading",
+   "the Windows backend imports it as win32ctypes"
   ]
  },
  "microblog": {
   "app/auth/forms.py::RegistrationForm.validate_email::dead_code": [
    "wrong_reading",
    "WTForms calls validate_<field>; duplicate emails are no longer refused"
+  ],
+  "app/auth/forms.py::RegistrationForm.validate_username::dead_code": [
+   "wrong_reading",
+   "WTForms calls validate_<field>()"
+  ],
+  "app/main/forms.py::EditProfileForm.validate_username::dead_code": [
+   "wrong_reading",
+   "WTForms calls validate_<field>()"
+  ],
+  "app/models.py::Task.get_progress::dead_code": [
+   "wrong_reading",
+   "used in the template base.html"
+  ],
+  "app/models.py::User.get_tasks_in_progress::dead_code": [
+   "wrong_reading",
+   "used in the template base.html"
   ],
   "migrations/env.py::L18-19::commented_code": [
    "wrong_reading",
@@ -246,6 +333,58 @@
   "migrations/env.py::L27-27::commented_code": [
    "wrong_reading",
    "Alembic template comment that documents a setting"
+  ],
+  "migrations/versions/2b017edaa91f_add_language_to_posts.py::downgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/2b017edaa91f_add_language_to_posts.py::upgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/37f06a334dbf_new_fields_in_user_model.py::downgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/37f06a334dbf_new_fields_in_user_model.py::upgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/780739b227a7_posts_table.py::downgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/780739b227a7_posts_table.py::upgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/834b1a697901_user_tokens.py::downgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/834b1a697901_user_tokens.py::upgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/ae346256b650_followers.py::downgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/ae346256b650_followers.py::upgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/c81bac34faab_tasks.py::downgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/c81bac34faab_tasks.py::upgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
+  ],
+  "migrations/versions/e517276bb1c2_users_table.py::upgrade::dead_code": [
+   "wrong_reading",
+   "Alembic runs it"
   ],
   "requirements.txt::PyJWT::unused_dependency": [
    "wrong_reading",
@@ -260,6 +399,10 @@
   "requirements.txt::email-validator::unused_dependency": [
    "wrong_reading",
    "the WTForms Email validator needs it"
+  ],
+  "requirements.txt::gunicorn::unused_dependency": [
+   "wrong_reading",
+   "the Procfile, boot.sh and the Supervisor file start the app with it"
   ],
   "requirements.txt::httpie::unused_dependency": [
    "ok"
@@ -291,10 +434,19 @@
   "src/posting/widgets/request/request_auth.py::textual.types.InputValidationOn::unused_import": [
    "ok"
   ],
+  "src/posting/widgets/request/request_editor.py::posting.widgets.request.path_editor.PathParamsTable::unused_import": [
+   "ok"
+  ],
   "src/posting/widgets/request/request_editor.py::posting.widgets.request.url_bar.UrlInput::unused_import": [
    "ok"
   ],
   "src/posting/widgets/request/request_editor.py::rich.text.Text::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/request/request_editor.py::textual.css.query.NoMatches::unused_import": [
+   "ok"
+  ],
+  "src/posting/widgets/request/request_editor.py::textual.log::unused_import": [
    "ok"
   ],
   "src/posting/widgets/response/script_output.py::textual.binding.Binding::unused_import": [
@@ -390,6 +542,9 @@
    "ok"
   ],
   "shopcart/cart.py::os::unused_import": [
+   "ok"
+  ],
+  "shopcart/cart.py::textwrap::unused_import": [
    "ok"
   ],
   "shopcart/commands.py::L33-33::debug_leftover": [

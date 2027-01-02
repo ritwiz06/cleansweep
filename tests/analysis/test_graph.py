@@ -113,3 +113,57 @@ def test_standard_library_and_ml_base_classes_have_callbacks_too(tmp_path):
         "L.training_step": "lightning",
         "Hook.initialize": "hatchling",
     }
+
+
+SRC_LAYOUT = {
+    "src/shop/__init__.py": "",
+    "src/shop/base.py": "from textual.widgets import Tree\n\n\nclass ShopTree(Tree):\n    pass\n",
+    "src/shop/browser.py": (
+        "from shop.base import ShopTree\n\n\n"
+        "class Browser(ShopTree):\n    def action_copy(self):\n        pass\n"
+    ),
+    "src/shop/prices.py": "def total(xs):\n    return sum(xs)\n",
+    "tests/test_shop.py": (
+        "from shop.prices import total\n\n\ndef test_total():\n    assert total([1]) == 1\n"
+    ),
+}
+
+
+def project(root, files: dict[str, str]):
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text)
+    return build_graph(str(root))
+
+
+def test_src_layout_links_files_by_their_import_name(tmp_path):
+    g = project(tmp_path, SRC_LAYOUT)
+    assert "tests/test_shop.py::test_total" in g.callers("src/shop/prices.py::total")
+    assert g.is_reachable("src/shop/prices.py::total")
+    assert g.framework_callback("src/shop/browser.py::Browser.action_copy") == "textual"
+    assert g.import_name("src/shop/prices.py") == "shop.prices"
+
+
+def test_a_package_named_src_keeps_its_name(tmp_path):
+    files = {
+        k.replace("src/shop/", "src/"): v.replace("shop.", "src.") for k, v in SRC_LAYOUT.items()
+    }
+    g = project(tmp_path, files)
+    assert g.import_name("src/prices.py") == "src.prices"
+    assert "tests/test_shop.py::test_total" in g.callers("src/prices.py::total")
+
+
+def test_project_below_a_plain_folder_and_a_shared_short_name(tmp_path):
+    g = project(
+        tmp_path,
+        {
+            "backend/app/__init__.py": "",
+            "backend/app/util.py": "def slug(s):\n    return s\n",
+            "backend/app/main.py": "from app.util import slug\n\nprint(slug('a'))\n",
+            "one/helpers.py": "def f():\n    return 1\n",
+            "two/helpers.py": "def f():\n    return 2\n",
+            "one/run.py": "from helpers import f\n\nprint(f())\n",
+        },
+    )
+    assert "backend/app/main.py" in g.callers("backend/app/util.py::slug")
+    assert g.callers("one/helpers.py::f") == []  # two files could be "helpers"

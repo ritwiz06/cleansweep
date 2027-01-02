@@ -1,5 +1,7 @@
 """One focused test per agent, on a small runtime over a scratch copy of the mini project."""
 
+from pathlib import Path
+
 import pytest
 
 from cleansweep.agents import (
@@ -11,12 +13,14 @@ from cleansweep.agents import (
     manager,
     planner,
     reporter,
+    team,
     tester,
     validator,
 )
 from cleansweep.agents.delivery import prepare_workspace
 from cleansweep.agents.runtime import Package, Runtime
 from cleansweep.agents.scripted import ScriptedLLM, final
+from cleansweep.core.models import RunResult
 
 
 @pytest.fixture
@@ -103,6 +107,25 @@ def test_adaptive_investigation_asks_only_about_uncertain_items(rt):
     assert any(e["payload"].get("rule") == "adaptive" for e in rt.log.events)
 
 
+def test_applicable_investigation_skips_what_no_answer_could_apply(rt):
+    rt.acfg["investigate"] = "applicable"
+    _llm_rt(rt, ScriptedLLM(default=final({"decision": "suggest", "reason": "x", "evidence": []})))
+    auditor.run(rt)
+    lanes = {k: (i.lane, i.action) for k, i in rt.items.items()}
+    investigator.run(rt)
+    for key, verdict in rt.verdicts.items():
+        if lanes[key][0] != "safe" or lanes[key][1] == "report_only":
+            assert verdict["stop"] in ("rules", "rule")
+    assert any(v["stop"] not in ("rules", "rule") for v in rt.verdicts.values())
+
+
+def test_thorough_mode_still_asks_about_rewrites_it_can_apply(rt):
+    auditor.run(rt)
+    item = next(iter(rt.items.values()))
+    item.category, item.lane, item.keep_target = "duplicate", "suggest", "shop/core.py::total"
+    assert not investigator.can_apply(item, "safe") and investigator.can_apply(item, "thorough")
+
+
 def test_investigate_none_decides_everything_by_rules(rt):
     rt.acfg["investigate"] = "none"
     _llm_rt(rt, ScriptedLLM(default=final({"decision": "safe", "reason": "x", "evidence": []})))
@@ -164,12 +187,81 @@ def test_engineer_applies_commits_and_reverts(rt):
     commits = [p.commit for p in rt.packages]
     assert len(set(commits)) == 3 and rt.delivery_tip == commits[-1]
     assert engineer.revert_last(rt) and rt.packages[-1].status == "reverted"
-    assert rt.delivery_tip == rt.packages[1].commit  # the branch is rebuilt without it
+    assert rt.delivery_tip == rt.packages[1].commit  # the branch ends before it
+    assert "def legacy_beta" in (Path(rt.ws.path) / "shop/extra.py").read_text()
     missing = Package("P9", "nothing", ["no-such-item"], [])
     rt.items["no-such-item"] = rt.items[rt.packages[0].items[0]]
     rt.ws.rollback(rt.ws.base)
     engineer.apply(rt, missing)  # the import is already gone at base? no: base still has it
     assert missing.status in ("applied", "skipped")
+
+
+def test_undo_keeps_blank_lines_and_ends_at_the_base(rt):
+    """The patch of an edit above blank lines ends in blank context; undoing it must not need it."""
+    _ready(rt)
+    planner.run(rt)
+    path = Path(rt.ws.path) / "shop/extra.py"
+    path.write_text("".join(f"x{n} = {n}\n\n\n\n" for n in range(3)))
+    rt.ws.base = rt.ws.checkpoint("base")
+    for n, pkg in enumerate(rt.packages):
+        path.write_text(path.read_text().replace(f"x{n} = {n}\n", ""))
+        rt.ws.checkpoint("the edit")
+        pkg.status = "kept"
+        engineer.commit(rt, pkg)
+    while engineer.revert_last(rt):
+        kept = [p for p in rt.packages if p.status == "kept"]
+        assert rt.delivery_tip == (kept[-1].commit if kept else None)
+        assert path.read_text().count(" = ") == 3 - len(kept)
+
+
+def test_final_check_tests_the_branch_that_is_delivered(rt, monkeypatch):
+    """An undo that failed halfway left the workspace without the package, the branch with it."""
+    _ready(rt)
+    planner.run(rt)
+    pkg = rt.packages[2]
+    engineer.apply(rt, pkg)
+    pkg.status = "kept"
+    engineer.commit(rt, pkg)
+    rt.ws.rollback(rt.ws.base)
+    seen = []
+    run = rt.ws.run_tests
+
+    def spy(*args, **kwargs):
+        seen.append("legacy_beta" in (Path(rt.ws.path) / "shop/extra.py").read_text())
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(rt.ws, "run_tests", spy)
+    team._tester(rt)
+    assert rt.final["ok"]
+    assert seen and not any(seen)
+
+
+@pytest.mark.parametrize("culprit", [0, 2, 5])
+def test_a_worse_final_suite_is_traced_to_the_package_that_broke_it(rt, monkeypatch, culprit):
+    path = Path(rt.ws.path) / "shop/extra.py"
+    rt.packages = [Package(f"P{n}", "g", [], []) for n in range(6)]
+    for n, pkg in enumerate(rt.packages):
+        path.write_text(path.read_text() + f"X{n} = 1\n")
+        rt.ws.checkpoint("the edit")
+        pkg.status = "kept"
+        engineer.commit(rt, pkg)
+    (Path(rt.ws.path) / "tests").mkdir(exist_ok=True)
+    runs = []
+
+    def run(rt, paths=None):
+        runs.append(paths)
+        return None, {"shop.extra::t": "failed" if f"X{culprit} " in path.read_text() else "passed"}
+
+    monkeypatch.setattr(tester, "_run", run)
+    rt.broken_tests = ["shop.extra::t"]
+    rt.reverting, rt.revert_all = True, False
+    team._engineer(rt)  # the last package first: the full suite runs after an undo anyway
+    assert [p.status for p in rt.packages] == ["kept"] * 5 + ["reverted"] and runs == []
+    if culprit == 5:
+        return
+    team._engineer(rt)
+    assert [p.status for p in rt.packages] == ["kept"] * culprit + ["reverted"] * (6 - culprit)
+    assert len(runs) <= 5 and all(r == ["shop/extra.py"] for r in runs)
 
 
 def test_an_edit_that_raises_is_skipped_and_the_package_goes_on(rt, monkeypatch):
@@ -318,6 +410,15 @@ def test_fixer_splits_repairs_and_rolls_back(rt):
     single.failure = {"stage": "probes", "log": "probes found a behavior change"}
     assert fixer.run(rt, single) == "rolled_back"  # no LLM: no repair turn
     assert rt.lessons.lessons and rt.board.messages[-2].type == "lesson"
+
+
+def test_fixer_requests_go_out_without_reasoning():
+    from types import SimpleNamespace
+
+    sent = []
+    llm = SimpleNamespace(chat=lambda messages, temp, seed, extra: sent.append(extra))
+    fixer.WithSystem(llm, "system").chat([])
+    assert sent == [{"chat_template_kwargs": {"enable_thinking": False}}]
 
 
 def test_fixer_repair_turn_uses_its_prompt(rt):
@@ -582,6 +683,14 @@ def test_thorough_rewrite_comes_from_exact_edits_in_one_file(rt):
     missing = [{"old": "def nowhere():", "new": ""}]
     bad = ScriptedLLM([("Remove the duplicate `fmt`", json.dumps({"edits": missing}))])
     assert engineer.llm_rewrite(_llm_rt(rt, bad), item, rt.budget("engineer")) == ""
+
+
+def test_a_slow_suite_gets_two_baseline_runs(rt, monkeypatch):
+    rt.acfg["full_suite_max_s"] = 10
+    slow = RunResult(ok=True, passed=1, duration_s=11)
+    monkeypatch.setattr(tester, "_run", lambda rt: (slow, {"tests.t::a": "passed"}))
+    tester.baseline(rt)
+    assert rt.baseline["runs"] == 2 and rt.baseline["stable_pass"] == ["tests.t::a"]
 
 
 def test_a_project_without_usable_tests_is_no_reason_to_stop(rt):
