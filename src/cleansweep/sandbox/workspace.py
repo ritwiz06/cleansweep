@@ -347,7 +347,7 @@ class Workspace:
         code, out = self.run([self.python, "-c", script, json.dumps(names)], timeout=120)
         if code != 0:
             raise RuntimeError(f"could not hide {names}: {out[-300:]}")
-        return json.loads(out.strip().splitlines()[-1])
+        return printed_json(out)
 
     def restore_packages(self) -> None:
         """Undo hide_packages."""
