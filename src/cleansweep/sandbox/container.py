@@ -53,8 +53,8 @@ def owner(path: str | Path) -> tuple[bool, str]:
         return False, "a git repository, but your git config has no user.email to compare with"
     authors = (_git(path, "log", "--format=%ae") or "").lower().split()
     if email.lower() not in authors:
-        return False, f"a git repository with no commit by you ({email})"
-    return True, f"a git repository with commits by you ({email})"
+        return False, "a git repository with no commit by you"
+    return True, "a git repository with commits by you"
 
 
 def choose(path: str | Path, setting: str = "auto", untrusted: bool = False) -> tuple[str, str]:

@@ -317,7 +317,7 @@ def decide(rt) -> str | None:
                 rt,
                 "AUDIT",
                 f"baseline: {rt.baseline['passed']} passing, {rt.baseline['failed']} failing, "
-                f"{len(rt.baseline['flaky'])} flaky",
+                f"{len(rt.baseline['flaky'])} flaky, {rt.baseline.get('skipped', 0)} skipped",
             )
         elif phase == "AUDIT":
             if not rt.audited:
@@ -373,7 +373,8 @@ def decide(rt) -> str | None:
                     kind="final",
                 )
             if rt.final["ok"]:
-                _go(rt, "REPORT", "the final suite is at least as good as the baseline")
+                tested = "the final suite is at least as good as the baseline"
+                _go(rt, "REPORT", "no usable tests to run" if rt.untested else tested)
             elif rt.phases.can_go_back("EXECUTE"):
                 why = (
                     f"the final suite is worse than the baseline ({rt.final['new_failures'][:3]}): "

@@ -124,7 +124,8 @@ def report_md(rt, s: dict, delivered: dict) -> str:
         f"({(rt.brief or {}).get('test_source') or 'the default'}).",
         f"- Baseline ({(rt.baseline or {}).get('runs', 0)} runs): "
         f"{s['baseline']['passed']} passing in every run, "
-        f"{s['baseline']['failed']} already failing, {s['baseline']['flaky']} flaky.",
+        f"{s['baseline']['failed']} already failing, {s['baseline']['flaky']} flaky, "
+        f"{(rt.baseline or {}).get('skipped', 0)} skipped.",
     ]
     if rt.workspace_info.get("sandbox"):
         lines.insert(lines.index("## Tests") + 2, f"- Sandbox: {rt.workspace_info['sandbox']}.")

@@ -1,5 +1,7 @@
 """One focused test per agent, on a small runtime over a scratch copy of the mini project."""
 
+from pathlib import Path
+
 import pytest
 
 from cleansweep.agents import (
@@ -140,6 +142,22 @@ def test_units_reached_by_name_stay_suggestions_unless_the_setting_is_off(
     assert investigator.uncertain(rt, item) == "a public name in a package module"
     assert "reached by name" not in investigator.task_text(rt, item, [])
     assert "reached by name" not in rt.tools.call("check_dynamic_use", {"name": "legacy_alpha"})
+
+
+def test_a_mostly_failing_suite_cannot_vouch_for_edits(rt):
+    """24 of 238 tests passed once, and the report said "everything runs"."""
+    rt.acfg["no_tests"] = "probes"
+    bad = Path(rt.ws.path) / "tests" / "test_bad.py"
+    bad.write_text("".join(f"def test_{n}():\n    assert False\n\n\n" for n in range(3)))
+    skip = Path(rt.ws.path) / "tests" / "test_skip.py"
+    skip.write_text("import pytest\n\n\n@pytest.mark.skip\ndef test_later():\n    pass\n")
+    explorer.run(rt)
+    tester.baseline(rt)
+    assert rt.baseline["reason"] == "only 2 of 5 tests pass" and not rt.baseline["ok"]
+    assert rt.baseline["flaky"] == [] and rt.baseline["skipped"] == 1
+    bad.write_text("def test_0():\n    assert False\n")  # one known failure is fine
+    tester.baseline(rt)
+    assert rt.baseline["ok"] and rt.baseline["failed"] == 1
 
 
 def test_planner_packages_and_blueprint(rt):

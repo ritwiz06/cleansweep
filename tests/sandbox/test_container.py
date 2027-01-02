@@ -30,7 +30,7 @@ def test_auto_runs_on_this_machine_only_in_a_repository_you_own(tmp_path, monkey
     mine = _repo(tmp_path / "mine", "agent_a@example.com")
     assert container.choose(mine) == (
         "none",
-        "a git repository with commits by you (agent_a@example.com)",
+        "a git repository with commits by you",
     )
     (mine / "sub").mkdir()
     assert container.choose(mine / "sub")[0] == "none"  # a folder inside it
@@ -39,7 +39,7 @@ def test_auto_runs_on_this_machine_only_in_a_repository_you_own(tmp_path, monkey
     # the repository's own config cannot make it yours
     subprocess.run(["git", "config", "user.email", "agent_b@example.com"], cwd=theirs, check=True)
     mode, why = container.choose(theirs)
-    assert mode == "docker" and why.endswith("no commit by you (agent_a@example.com)")
+    assert mode == "docker" and why.endswith("no commit by you")
     plain = tmp_path / "plain"
     plain.mkdir()
     assert container.choose(plain) == ("docker", "not a git repository")
