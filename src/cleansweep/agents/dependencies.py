@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from cleansweep.analysis.graph import SKIP_DIRS
+from cleansweep.sandbox.workspace import printed_json
 
 FACTS = Path(__file__).with_name("package_facts.py")  # runs in the project's environment
 LOOK_UP_SECONDS = 180
@@ -38,8 +39,8 @@ def look_up(ws, names: list[str]) -> dict[str, dict | None]:
     args = json.dumps([names, declared_packages(Path(ws.path))])
     code, out = ws.run([ws.python, "-c", FACTS.read_text(), args], timeout=LOOK_UP_SECONDS)
     try:
-        return json.loads(out.strip().splitlines()[-1]) if code == 0 else {}
-    except (IndexError, ValueError):
+        return printed_json(out) if code == 0 else {}
+    except ValueError:
         return {}
 
 
