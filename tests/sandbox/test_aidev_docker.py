@@ -5,6 +5,7 @@ import pytest
 
 needs_docker = pytest.mark.skipif(shutil.which("docker") is None, reason="docker not installed")
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+GIT += ["-c", "gc.auto=0"]  # no background work: its lock file comes and goes while .git is copied
 
 
 @pytest.mark.docker
