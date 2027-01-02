@@ -114,6 +114,7 @@ def clean(tree: Path, out: Path, use_llm: bool, test_args: list[str] | None) -> 
 
     cfg = load_config()
     cfg["core"]["llm"]["cache_path"] = os.environ["BENCH_CACHE"] + "/llm.sqlite"
+    cfg["core"].setdefault("agents", {})["cached_requests"] = "counted"  # same work on a rerun
     cfg["core"]["guard"]["probe_cache_dir"] = os.environ["BENCH_CACHE"] + "/probes"
     return clean_project(
         str(tree), cfg, out=str(out), use_llm=use_llm, sandbox="docker", test_args=test_args

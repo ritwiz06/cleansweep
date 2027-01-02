@@ -40,3 +40,20 @@ def test_the_run_budget_counts_llm_calls():
         run.take_llm_call()
     assert not run.out_of_time() and run.out_of_tests(5) is False
     assert RunBudget(test_runs=3).out_of_tests(3)
+
+
+def test_a_cached_reply_leaves_the_runs_budget_alone_when_it_is_free():
+    from types import SimpleNamespace
+
+    from cleansweep.agents.llm import AgentLLM
+
+    def has_cached(messages, temperature, seed, extra_body, as_json):
+        return messages[0]["content"] == "seen"
+
+    inner = SimpleNamespace(chat=lambda *args: "reply", has_cached=has_cached)
+    for free, used in ((True, 1), (False, 2)):
+        run = RunBudget(llm_calls=2)
+        llm = AgentLLM(inner, lambda text: text, run_budget=run, cached_free=free)
+        llm.chat([{"role": "user", "content": "seen"}])
+        llm.chat([{"role": "user", "content": "new"}])
+        assert run.used_llm == used and llm.n == 2

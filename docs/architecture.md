@@ -147,7 +147,7 @@ A sweep's `cfg` is the merged dictionary; a caller can override any section.
 | Setting | Default | Meaning |
 |---|---|---|
 | `core.llm.enabled` | `auto` | use the LLM only when an API key is set |
-| `core.llm.timeout_s`, `max_retries` | 600, 2 | per request |
+| `core.llm.timeout_s`, `timeout_retries`, `max_retries` | 600, 0, 2 (`clean`: 180, 1, 2) | per request |
 | `core.llm.cache_path` | `.cleansweep/llm_cache.sqlite` | response cache |
 | `core.sandbox.work_dir` | system temp | where workspaces are created |
 | `core.sandbox.keep_workspace` | false | keep the workspace and its container after a sweep (`cleansweep research sweep --keep-workspace`); the next run's start removes it once it is 24 hours old |

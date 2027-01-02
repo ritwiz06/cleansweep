@@ -184,6 +184,9 @@ def clean_config(cfg: dict, out: Path) -> dict:
     llm = core.setdefault("llm", {})
     if not Path(llm.get("cache_path") or "x").is_absolute():
         llm["cache_path"] = str(USER_CACHE / "llm_cache.sqlite")
+    llm["timeout_s"] = llm.get("timeout_s") or 180
+    if llm.get("timeout_retries") is None:
+        llm["timeout_retries"] = 1
     guard = core.setdefault("guard", {})
     if not Path(guard.get("probe_cache_dir") or "x").is_absolute():
         guard["probe_cache_dir"] = str(USER_CACHE / "probes")
@@ -231,6 +234,7 @@ def clean_project(
     agents["no_tests"] = agents.get("no_tests") or "probes"
     agents["investigate"] = agents.get("investigate") or "applicable"
     agents["investigator_share"] = agents.get("investigator_share") or 0.7
+    agents["cached_requests"] = agents.get("cached_requests") or "free"
     agents["notebooks"] = agents.get("notebooks") or "hold"
     if exclude:
         reviewer = cfg.setdefault("reviewer", {})
@@ -358,7 +362,9 @@ def _clean(out_dir, cfg, run, start, data, on_event, approve, llm, manager_llm) 
         rt.make_patches = True
         rt.resumable = True
         if manager_llm is not None:
-            rt.manager_llm = AgentLLM(manager_llm, rt.redact, rt.log, rt.run_budget)
+            rt.manager_llm = AgentLLM(
+                manager_llm, rt.redact, rt.log, rt.run_budget, cached_free=rt.cached_free
+            )
         if data is not None:
             checkpoint.restore(rt, data)
         run_team(rt)

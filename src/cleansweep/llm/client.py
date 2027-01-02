@@ -36,13 +36,22 @@ def _short(exc: Exception) -> str:
     return f"{type(exc).__name__}" + (f" {status}" if status else "") + f": {line[:200]}"
 
 
+def _timed_out(exc: Exception) -> bool:
+    return getattr(exc, "status_code", None) is None and "timeout" in type(exc).__name__.lower()
+
+
 def _retryable(exc: Exception) -> bool:
-    """Rate limits, server errors (Voyager's gateway sends 524) and dropped connections.
-    A timeout is not retried: the request already took the whole timeout."""
+    """Rate limits, server errors (Voyager's gateway sends 524) and dropped connections. A
+    timeout has its own count (timeout_retries): it already took the whole timeout."""
     status = getattr(exc, "status_code", None)
     if status is not None:
         return status == 429 or 500 <= status < 600
     return "connection" in type(exc).__name__.lower()
+
+
+def _json_request(messages: list[dict]) -> list[dict]:
+    last = messages[-1]
+    return [*messages[:-1], {**last, "content": last["content"] + "\n\nReply with JSON only."}]
 
 
 def parse_json_text(text: str) -> dict | list:
@@ -92,6 +101,7 @@ class LLMClient:
         openai_client=None,
         extra_body: dict | None = None,
         max_calls: int | None = None,
+        timeout_retries: int = 0,
     ):
         if openai_client is None:
             from openai import OpenAI
@@ -103,6 +113,7 @@ class LLMClient:
         self._client = openai_client
         self.model = model
         self.max_retries = max_retries
+        self.timeout_retries = timeout_retries
         self.extra_body = extra_body or None
         self.max_calls = max_calls  # requests (cache hits are free); None: no limit
         self._cache = _Cache(cache_path) if cache_path else None
@@ -136,7 +147,7 @@ class LLMClient:
             extra = {k: v for k, v in extra.items() if k != TEMPLATE}
         if extra:
             kwargs["extra_body"] = extra
-        delay, attempt = 2.0, 0
+        delay, attempt, timeouts = 2.0, 0, 0
         while True:
             try:
                 return self._client.chat.completions.create(**kwargs)
@@ -154,6 +165,10 @@ class LLMClient:
                     if extra:
                         kwargs["extra_body"] = extra
                     continue
+                if _timed_out(exc) and timeouts < self.timeout_retries:
+                    timeouts += 1
+                    self._event("retry", exc, timeouts)
+                    continue
                 if not _retryable(exc) or attempt >= self.max_retries:
                     self._event("failure", exc, attempt)
                     raise LLMError(_short(exc), status) from exc
@@ -161,6 +176,21 @@ class LLMClient:
                 self._event("retry", exc, attempt)
                 time.sleep(delay)
                 delay = min(delay * 2, 30)
+
+    def has_cached(
+        self,
+        messages: list[dict],
+        temperature: float = 0.0,
+        seed: int | None = None,
+        extra_body: dict | None = None,
+        as_json: bool = False,
+    ) -> bool:
+        """Whether chat (or chat_json) would answer this request from the cache."""
+        if self._cache is None:
+            return False
+        extra = {**(self.extra_body or {}), **(extra_body or {})} or None
+        messages = _json_request(messages) if as_json else messages
+        return self._cache.get(self._key(messages, temperature, seed, extra)) is not None
 
     def chat(
         self,
@@ -199,10 +229,7 @@ class LLMClient:
     ) -> dict | list:
         """Like chat, but parse the reply as JSON; on malformed JSON, ask once more with a short
         "valid JSON only" follow-up."""
-        messages = [
-            *messages[:-1],
-            {**messages[-1], "content": messages[-1]["content"] + "\n\nReply with JSON only."},
-        ]
+        messages = _json_request(messages)
         reply = self.chat(messages, temperature, seed, extra_body)
         try:
             return parse_json_text(reply)
@@ -251,7 +278,8 @@ def get_client(cfg: dict | None = None) -> LLMClient:
         api_key=api_key,
         cache_path=cfg.get("cache_path", ".cleansweep/llm_cache.sqlite"),
         max_retries=cfg.get("max_retries", 2),
-        timeout_s=cfg.get("timeout_s", 600),
+        timeout_s=cfg.get("timeout_s") or 600,
+        timeout_retries=cfg.get("timeout_retries") or 0,
         extra_body=cfg.get("extra_body"),
         max_calls=cfg.get("max_calls"),
     )

@@ -385,4 +385,4 @@ it for a look inside.
 | `--approve-plan needs a terminal` | run it in a terminal, or use `--dry-run` and read `blueprint.md` |
 | `unknown budget item` / a settings-file error | the message names the item or the setting and the values it takes |
 | result "not verified" | the report's Tests section says what the final check saw; often the project's tests give no result in this environment (try `--test-args` or `--no-install`) |
-| LLM request timeouts in the log | they are retried; a run that keeps timing out ends with the budget it has, or use `--no-llm` |
+| LLM request timeouts in the log | each is sent once more; for a slow local model raise `core.llm.timeout_s` (180 s), or use `--no-llm` |

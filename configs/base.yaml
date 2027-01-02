@@ -9,8 +9,9 @@ core:
     model_env: VOYAGER_MODEL
     alt_model_env: VOYAGER_MODEL_ALT
     cache_path: .cleansweep/llm_cache.sqlite
-    max_retries: 2          # retries for 429, 5xx (incl. 524) and dropped connections; timeouts are not retried
-    timeout_s: 600
+    max_retries: 2          # retries for 429, 5xx (incl. 524) and dropped connections
+    timeout_s: null        # seconds for one request. clean's default is 180 | null: 600
+    timeout_retries: null  # times a timed-out request is sent again. clean's default is 1 | null: 0
     extra_body: null       # provider options for every request (probes add their own)
     max_calls: null        # stop with LLMError after this many requests (cache hits are free)
   sandbox:
@@ -43,6 +44,8 @@ core:
                            # | adaptive: the uncertain ones | none
     investigate_batch: off # on: candidates with the same pattern share one Investigator request (at most 5),
                            # and a suggest/drop verdict is reused for an identical pattern | off
+    cached_requests: null  # counted (experiments' default) | free (clean's default): a reply from the
+                           # cache does not use the run's LLM budget
     parallel_llm: 3        # LLM requests at once (Investigators)
     baseline_runs: 3       # test runs for the baseline (flaky tests are those that change); two when
                            # the suite takes longer than full_suite_max_s
